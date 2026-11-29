@@ -261,6 +261,8 @@ class Connection:
         # Set by close(), unlike `_conn.closed`, which a broken connection sets too.
         self._closed = False
         self._conn = _core.connect(**args.core)
+        #: The class :meth:`cursor` creates when given none (``connect()``'s
+        #: ``cursorclass``).
         self.cursorclass = cursorclass
         #: Python types to SQL literal encoders (MySQLdb's attribute), from
         #: ``conv``; :meth:`escape` takes it as its mapping.
@@ -441,9 +443,11 @@ class Connection:
         return chosen(self)
 
     def commit(self) -> None:
+        """Commit the current transaction."""
         self._query("COMMIT")
 
     def rollback(self) -> None:
+        """Roll back the current transaction."""
         self._query("ROLLBACK")
 
     def autocommit(self, on: bool) -> None:  # noqa: FBT001  # MySQLdb-compatible
@@ -452,6 +456,10 @@ class Connection:
             self._query("SET autocommit=1" if on else "SET autocommit=0")
 
     def get_autocommit(self) -> bool:
+        """Whether autocommit is on, from the status the server sent with
+        its last reply (no round trip). ``connect()`` turns it off unless
+        told otherwise, as PEP 249 asks.
+        """
         return bool(self._conn.server_status & _STATUS_AUTOCOMMIT)
 
     @property
@@ -460,6 +468,10 @@ class Connection:
         return bool(self._conn.server_status & _STATUS_NO_BACKSLASH_ESCAPES)
 
     def escape_string(self, value: str) -> str:
+        """Escape ``value`` for use inside a single-quoted SQL string, as
+        the session reads it (:attr:`no_backslash_escapes`). The quotes are
+        not added: :meth:`literal` gives the whole literal.
+        """
         return escape_string(value, no_backslash_escapes=self.no_backslash_escapes)
 
     def literal(self, value: object) -> str:
@@ -538,6 +550,9 @@ class Connection:
 
     @property
     def open(self) -> bool:
+        """Whether the connection is usable: ``False`` after :meth:`close`
+        or once the connection to the server is lost.
+        """
         return not self._conn.closed
 
     def thread_id(self) -> int:
@@ -545,6 +560,9 @@ class Connection:
         return self._conn.connection_id
 
     def get_server_info(self) -> str:
+        """The server's version, as its greeting gives it (``8.4.13``,
+        ``11.4.13-MariaDB-ubu2404``).
+        """
         return self._conn.server_version
 
     def character_set_name(self) -> str:
