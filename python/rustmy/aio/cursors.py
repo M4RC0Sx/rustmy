@@ -54,8 +54,15 @@ class Cursor:
 
     def __init__(self, connection: Connection) -> None:
         self._connection: Connection | None = connection
+        #: The columns of the current result set, or ``None`` when the last
+        #: statement returned no rows; as
+        #: :attr:`rustmy.cursors.Cursor.description`.
         self.description: Any = None
+        #: Rows in the current result set, or rows the last statement
+        #: affected; -1 before the first statement.
         self.rowcount = -1
+        #: The ``AUTO_INCREMENT`` id the server reported for the last
+        #: statement; as :attr:`rustmy.cursors.Cursor.lastrowid`.
         self.lastrowid: int | None = None
         self._rows: tuple[Any, ...] = ()
         self._pos = 0
@@ -63,13 +70,17 @@ class Cursor:
 
     @property
     def connection(self) -> Connection:
+        """The connection this cursor was created from."""
         return self._get_connection()
 
     @property
     def rownumber(self) -> int | None:
+        """Index of the next row to fetch, or ``None`` without a result set."""
         return None if self.description is None else self._pos
 
     async def close(self) -> None:
+        """Close the cursor, not the connection: statements run on it
+        afterwards raise :class:`~rustmy.err.ProgrammingError`."""
         self._rows = ()
         self._connection = None
 
@@ -216,6 +227,11 @@ class Cursor:
             raise ProgrammingError(0, "no result set: execute a query first")
 
     async def fetchone(self) -> Row | None:
+        """The next row, or ``None`` when none are left.
+
+        The ``fetch*`` methods raise :class:`~rustmy.err.ProgrammingError`
+        when the last statement returned no result set.
+        """
         self._check_result()
         if self._pos >= len(self._rows):
             return None
@@ -224,6 +240,8 @@ class Cursor:
         return row
 
     async def fetchmany(self, size: int | None = None) -> tuple[Row, ...]:
+        """The next ``size`` rows (:attr:`arraysize` by default), fewer at
+        the end of the result set, ``()`` once it is exhausted."""
         self._check_result()
         end = self._pos + (self.arraysize if size is None else size)
         rows = self._rows[self._pos : end]
@@ -231,6 +249,7 @@ class Cursor:
         return rows
 
     async def fetchall(self) -> tuple[Row, ...]:
+        """Every remaining row, ``()`` if none are left."""
         self._check_result()
         # From the start, hand the (immutable) tuple itself over.
         rows = self._rows if self._pos == 0 else self._rows[self._pos :]
@@ -270,9 +289,14 @@ class DictCursor(Cursor):
 
     if TYPE_CHECKING:
 
-        async def fetchone(self) -> DictRow | None: ...  # type: ignore[override]
-        async def fetchmany(self, size: int | None = None) -> tuple[DictRow, ...]: ...  # type: ignore[override]
-        async def fetchall(self) -> tuple[DictRow, ...]: ...  # type: ignore[override]
+        async def fetchone(self) -> DictRow | None:  # type: ignore[override]
+            """The next row as a dict, or ``None`` when none are left."""
+
+        async def fetchmany(self, size: int | None = None) -> tuple[DictRow, ...]:  # type: ignore[override]
+            """The next ``size`` rows as dicts (see :meth:`Cursor.fetchmany`)."""
+
+        async def fetchall(self) -> tuple[DictRow, ...]:  # type: ignore[override]
+            """Every remaining row as a dict."""
 
 
 class PreparedCursor(Cursor):
@@ -300,9 +324,14 @@ class PreparedDictCursor(PreparedCursor):
 
     if TYPE_CHECKING:
 
-        async def fetchone(self) -> DictRow | None: ...  # type: ignore[override]
-        async def fetchmany(self, size: int | None = None) -> tuple[DictRow, ...]: ...  # type: ignore[override]
-        async def fetchall(self) -> tuple[DictRow, ...]: ...  # type: ignore[override]
+        async def fetchone(self) -> DictRow | None:  # type: ignore[override]
+            """The next row as a dict, or ``None`` when none are left."""
+
+        async def fetchmany(self, size: int | None = None) -> tuple[DictRow, ...]:  # type: ignore[override]
+            """The next ``size`` rows as dicts (see :meth:`Cursor.fetchmany`)."""
+
+        async def fetchall(self) -> tuple[DictRow, ...]:  # type: ignore[override]
+            """Every remaining row as a dict."""
 
 
 class SSCursor(Cursor):
@@ -325,6 +354,7 @@ class SSCursor(Cursor):
 
     @property
     def rownumber(self) -> int | None:
+        """Index of the next row to fetch, or ``None`` without a result set."""
         if self.description is None:
             return None
         return 0 if self._stream is None else self._stream.rownumber
@@ -337,6 +367,8 @@ class SSCursor(Cursor):
                 await self._get_connection()._run(closing)  # noqa: SLF001
 
     async def close(self) -> None:
+        """Close the cursor, reading and discarding the rows not fetched
+        yet."""
         if self._connection is not None:
             await self._discard()
         await super().close()
@@ -409,10 +441,14 @@ class SSCursor(Cursor):
         return rows
 
     async def fetchone(self) -> Row | None:
+        """The next row, or ``None`` at the end; the server is read only
+        when the rows received run out."""
         rows = await self._take(1)
         return rows[0] if rows else None
 
     async def fetchmany(self, size: int | None = None) -> tuple[Row, ...]:
+        """The next ``size`` rows (:attr:`arraysize` by default), fewer at
+        the end, reading more from the server as needed."""
         return await self._take(self.arraysize if size is None else size)
 
     async def fetchall(self) -> tuple[Row, ...]:
@@ -453,9 +489,14 @@ class SSDictCursor(SSCursor):
 
     if TYPE_CHECKING:
 
-        async def fetchone(self) -> DictRow | None: ...  # type: ignore[override]
-        async def fetchmany(self, size: int | None = None) -> tuple[DictRow, ...]: ...  # type: ignore[override]
-        async def fetchall(self) -> tuple[DictRow, ...]: ...  # type: ignore[override]
+        async def fetchone(self) -> DictRow | None:  # type: ignore[override]
+            """The next row as a dict, or ``None`` when none are left."""
+
+        async def fetchmany(self, size: int | None = None) -> tuple[DictRow, ...]:  # type: ignore[override]
+            """The next ``size`` rows as dicts (see :meth:`Cursor.fetchmany`)."""
+
+        async def fetchall(self) -> tuple[DictRow, ...]:  # type: ignore[override]
+            """Every remaining row as a dict."""
 
 
 #: ``take``'s size for "every row".

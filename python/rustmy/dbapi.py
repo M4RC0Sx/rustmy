@@ -52,9 +52,15 @@ class DBAPISet(frozenset[int]):
     __hash__ = frozenset.__hash__
 
 
+#: Compares equal to the ``type_code`` of ``CHAR``, ``VARCHAR``, ``ENUM`` and
+#: ``SET`` columns in :attr:`~rustmy.cursors.Cursor.description`.
 STRING = DBAPISet(
     {FieldType.ENUM, FieldType.STRING, FieldType.VAR_STRING, FieldType.VARCHAR}
 )
+#: Compares equal to the ``type_code`` of ``BLOB``, ``GEOMETRY`` and ``BIT``
+#: columns. ``TEXT`` columns match it too, and so does MariaDB's ``JSON`` (a
+#: ``LONGTEXT``): the server reports them as ``BLOB`` with a character set.
+#: MySQL's ``JSON`` matches no type object.
 BINARY = DBAPISet(
     {
         FieldType.BLOB,
@@ -65,6 +71,8 @@ BINARY = DBAPISet(
         FieldType.BIT,
     }
 )
+#: Compares equal to the ``type_code`` of integer, ``DECIMAL``, ``FLOAT``,
+#: ``DOUBLE`` and ``YEAR`` columns.
 NUMBER = DBAPISet(
     {
         FieldType.DECIMAL,
@@ -79,6 +87,8 @@ NUMBER = DBAPISet(
         FieldType.YEAR,
     }
 )
+#: Compares equal to the ``type_code`` of ``DATE``, ``TIME``, ``DATETIME``
+#: and ``TIMESTAMP`` columns.
 DATETIME = DBAPISet(
     {
         FieldType.DATE,
@@ -88,22 +98,30 @@ DATETIME = DBAPISet(
         FieldType.TIMESTAMP,
     }
 )
+#: Matches no column: MySQL has no row id type.
 ROWID = DBAPISet()
 
+#: PEP 249's date constructor: :class:`datetime.date`.
 Date = dt.date
+#: PEP 249's time constructor: :class:`datetime.time`.
 Time = dt.time
+#: PEP 249's timestamp constructor: :class:`datetime.datetime`.
 Timestamp = dt.datetime
+#: PEP 249's binary constructor: :class:`bytes`.
 Binary = bytes
 
 
 # PEP 249 defines the *FromTicks constructors in local time.
 def DateFromTicks(ticks: float) -> dt.date:  # noqa: N802
+    """The local date of the Unix timestamp ``ticks``."""
     return dt.date(*time.localtime(ticks)[:3])
 
 
 def TimeFromTicks(ticks: float) -> dt.time:  # noqa: N802
+    """The local time of day of the Unix timestamp ``ticks``."""
     return dt.time(*time.localtime(ticks)[3:6])
 
 
 def TimestampFromTicks(ticks: float) -> dt.datetime:  # noqa: N802
+    """The Unix timestamp ``ticks`` as a naive local datetime."""
     return dt.datetime(*time.localtime(ticks)[:6])  # noqa: DTZ001
