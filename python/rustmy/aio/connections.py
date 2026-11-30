@@ -94,6 +94,8 @@ class Connection:
     ) -> None:
         self._core = core
         self._closed = False
+        #: The class :meth:`cursor` creates when given none (``connect()``'s
+        #: ``cursorclass``).
         self.cursorclass = cursorclass
         #: Python types to SQL literal encoders (MySQLdb's attribute), from
         #: ``conv``; :meth:`escape` takes it as its mapping.
@@ -188,12 +190,15 @@ class Connection:
         return chosen(self)
 
     async def begin(self) -> None:
+        """Start a transaction (``BEGIN``)."""
         await self._query("BEGIN")
 
     async def commit(self) -> None:
+        """Commit the current transaction."""
         await self._query("COMMIT")
 
     async def rollback(self) -> None:
+        """Roll back the current transaction."""
         await self._query("ROLLBACK")
 
     async def autocommit(self, on: bool) -> None:  # noqa: FBT001  # aiomysql-compatible
@@ -202,6 +207,10 @@ class Connection:
             await self._query("SET autocommit=1" if on else "SET autocommit=0")
 
     def get_autocommit(self) -> bool:
+        """Whether autocommit is on, from the status the server sent with
+        its last reply (no round trip). ``connect()`` turns it off unless
+        told otherwise, as PEP 249 asks.
+        """
         return bool(self._core.server_status & _STATUS_AUTOCOMMIT)
 
     @property
@@ -210,6 +219,10 @@ class Connection:
         return bool(self._core.server_status & _STATUS_NO_BACKSLASH_ESCAPES)
 
     def escape_string(self, value: str) -> str:
+        """Escape ``value`` for use inside a single-quoted SQL string, as
+        the session reads it (:attr:`no_backslash_escapes`). The quotes are
+        not added: :meth:`literal` gives the whole literal.
+        """
         return escape_string(value, no_backslash_escapes=self.no_backslash_escapes)
 
     def literal(self, value: object) -> str:
@@ -294,6 +307,9 @@ class Connection:
 
     @property
     def closed(self) -> bool:
+        """Whether the connection is closed: by :meth:`close`, or because
+        it was lost or a cancelled command closed it.
+        """
         return self._closed or self._core.closed
 
     @property
@@ -308,6 +324,9 @@ class Connection:
 
     @property
     def open(self) -> bool:
+        """Whether the connection is usable; the opposite of
+        :attr:`closed`.
+        """
         return not self._core.closed
 
     def thread_id(self) -> int:
@@ -315,6 +334,9 @@ class Connection:
         return self._core.connection_id
 
     def get_server_info(self) -> str:
+        """The server's version, as its greeting gives it (``8.4.13``,
+        ``11.4.13-MariaDB-ubu2404``).
+        """
         return self._core.server_version
 
     def character_set_name(self) -> str:

@@ -112,10 +112,13 @@ class Pool:
 
     @property
     def minsize(self) -> int:
+        """Connections the pool keeps open (the ``minsize`` argument)."""
         return self._core.minsize
 
     @property
     def maxsize(self) -> int:
+        """Most connections the pool opens at once (the ``maxsize``
+        argument)."""
         return self._core.maxsize
 
     @property
@@ -130,6 +133,7 @@ class Pool:
 
     @property
     def closed(self) -> bool:
+        """Whether :meth:`close` (or :meth:`terminate`) has been called."""
         return self._core.closed
 
     # Lending.

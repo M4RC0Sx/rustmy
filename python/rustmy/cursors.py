@@ -69,8 +69,18 @@ class Cursor:
 
     def __init__(self, connection: Connection) -> None:
         self._connection: Connection | None = connection
+        #: The columns of the current result set, one PEP 249 tuple each
+        #: (``name``, ``type_code``, ``display_size``, ``internal_size``,
+        #: ``precision``, ``scale``, ``null_ok``), or ``None`` when the last
+        #: statement returned no rows. ``type_code`` compares equal to the
+        #: type objects (``rustmy.STRING``…).
         self.description: Description | None = None
+        #: Rows in the current result set, or rows the last statement
+        #: affected; -1 before the first statement.
         self.rowcount: int = -1
+        #: The ``AUTO_INCREMENT`` id the server reported for the last
+        #: statement (the first row's, for a multi-row ``INSERT``; 0 if it
+        #: generated none), or ``None`` after a statement that returned rows.
         self.lastrowid: int | None = None
         self._rows: tuple[Any, ...] = ()
         self._pos = 0
@@ -89,6 +99,9 @@ class Cursor:
         return None if self.description is None else self._pos
 
     def close(self) -> None:
+        """Close the cursor, not the connection: statements run on it
+        afterwards raise :class:`~rustmy.err.ProgrammingError`.
+        """
         self._discard()
         self._connection = None
         self._rows = ()
@@ -260,6 +273,11 @@ class Cursor:
             raise ProgrammingError(0, "no result set: execute a query first")
 
     def fetchone(self) -> Row | None:
+        """The next row, or ``None`` when none are left.
+
+        The ``fetch*`` methods raise :class:`~rustmy.err.ProgrammingError`
+        when the last statement returned no result set.
+        """
         self._check_result()
         if self._pos >= len(self._rows):
             return None
@@ -268,6 +286,9 @@ class Cursor:
         return row
 
     def fetchmany(self, size: int | None = None) -> tuple[Row, ...]:
+        """The next ``size`` rows (:attr:`arraysize` by default), fewer at
+        the end of the result set, ``()`` once it is exhausted.
+        """
         self._check_result()
         end = self._pos + (self.arraysize if size is None else size)
         rows = self._rows[self._pos : end]
@@ -275,6 +296,7 @@ class Cursor:
         return rows
 
     def fetchall(self) -> tuple[Row, ...]:
+        """Every remaining row, ``()`` if none are left."""
         self._check_result()
         # From the start, hand the (immutable) tuple itself over.
         rows = self._rows if self._pos == 0 else self._rows[self._pos :]
@@ -315,9 +337,15 @@ class DictCursor(Cursor):
 
     if TYPE_CHECKING:
 
-        def fetchone(self) -> DictRow | None: ...  # type: ignore[override]
-        def fetchmany(self, size: int | None = None) -> tuple[DictRow, ...]: ...  # type: ignore[override]
-        def fetchall(self) -> tuple[DictRow, ...]: ...  # type: ignore[override]
+        def fetchone(self) -> DictRow | None:  # type: ignore[override]
+            """The next row as a dict, or ``None`` when none are left."""
+
+        def fetchmany(self, size: int | None = None) -> tuple[DictRow, ...]:  # type: ignore[override]
+            """The next ``size`` rows as dicts (see :meth:`Cursor.fetchmany`)."""
+
+        def fetchall(self) -> tuple[DictRow, ...]:  # type: ignore[override]
+            """Every remaining row as a dict."""
+
         def __iter__(self) -> Iterator[DictRow]: ...  # type: ignore[override]
 
 
@@ -396,9 +424,15 @@ class PreparedDictCursor(PreparedCursor):
 
     if TYPE_CHECKING:
 
-        def fetchone(self) -> DictRow | None: ...  # type: ignore[override]
-        def fetchmany(self, size: int | None = None) -> tuple[DictRow, ...]: ...  # type: ignore[override]
-        def fetchall(self) -> tuple[DictRow, ...]: ...  # type: ignore[override]
+        def fetchone(self) -> DictRow | None:  # type: ignore[override]
+            """The next row as a dict, or ``None`` when none are left."""
+
+        def fetchmany(self, size: int | None = None) -> tuple[DictRow, ...]:  # type: ignore[override]
+            """The next ``size`` rows as dicts (see :meth:`Cursor.fetchmany`)."""
+
+        def fetchall(self) -> tuple[DictRow, ...]:  # type: ignore[override]
+            """Every remaining row as a dict."""
+
         def __iter__(self) -> Iterator[DictRow]: ...  # type: ignore[override]
 
 
@@ -513,10 +547,16 @@ class SSCursor(Cursor):
         return self._stream
 
     def fetchone(self) -> Row | None:
+        """The next row, or ``None`` at the end; another batch is read from
+        the server when the rows received run out.
+        """
         row: Row | None = self._active().fetchone()
         return row
 
     def fetchmany(self, size: int | None = None) -> tuple[Row, ...]:
+        """The next ``size`` rows (:attr:`arraysize` by default), fewer at
+        the end, reading more from the server as needed.
+        """
         return self._active().fetchmany(self.arraysize if size is None else size)
 
     def fetchall(self) -> tuple[Row, ...]:
@@ -560,10 +600,18 @@ class SSDictCursor(SSCursor):
 
     if TYPE_CHECKING:
 
-        def fetchone(self) -> DictRow | None: ...  # type: ignore[override]
-        def fetchmany(self, size: int | None = None) -> tuple[DictRow, ...]: ...  # type: ignore[override]
-        def fetchall(self) -> tuple[DictRow, ...]: ...  # type: ignore[override]
-        def fetchall_unbuffered(self) -> Iterator[DictRow]: ...  # type: ignore[override]
+        def fetchone(self) -> DictRow | None:  # type: ignore[override]
+            """The next row as a dict, or ``None`` when none are left."""
+
+        def fetchmany(self, size: int | None = None) -> tuple[DictRow, ...]:  # type: ignore[override]
+            """The next ``size`` rows as dicts (see :meth:`Cursor.fetchmany`)."""
+
+        def fetchall(self) -> tuple[DictRow, ...]:  # type: ignore[override]
+            """Every remaining row as a dict."""
+
+        def fetchall_unbuffered(self) -> Iterator[DictRow]:  # type: ignore[override]
+            """Iterate the remaining rows one by one, as dicts."""
+
         def __iter__(self) -> Iterator[DictRow]: ...  # type: ignore[override]
 
 
