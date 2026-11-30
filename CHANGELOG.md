@@ -2,6 +2,22 @@
 
 All notable changes to rustmy are documented in this file. Versions follow [Semantic Versioning](https://semver.org) and entries come from [Conventional Commits](https://www.conventionalcommits.org).
 
+## [1.5.2](https://github.com/M4RC0Sx/rustmy/compare/v1.5.1...v1.5.2) (2026-11-30)
+
+### Documentation
+
+* **site:** document the remaining public members ([#97](https://github.com/M4RC0Sx/rustmy/issues/97)) ([b553525](https://github.com/M4RC0Sx/rustmy/commit/b553525bdef745bdda16d6d8ca12c33802f5c9d2))
+
+### Build System
+
+* **deps:** bump curve25519-dalek from 5.0.0 to 5.1.0 ([#98](https://github.com/M4RC0Sx/rustmy/issues/98)) ([d4ca951](https://github.com/M4RC0Sx/rustmy/commit/d4ca9510171ea7d1b3ba62baaf35a8ab4b30c01e))
+* **deps:** bump curve25519-dalek to 5.1.0, and document the remaining public members ([#99](https://github.com/M4RC0Sx/rustmy/issues/99)) ([2e60db2](https://github.com/M4RC0Sx/rustmy/commit/2e60db2f5c1fada3b90e7b8a173fbeedbdac60bc))
+
+### Miscellaneous Chores
+
+* link the issue forms to the documentation site ([#95](https://github.com/M4RC0Sx/rustmy/issues/95)) ([f50b0ce](https://github.com/M4RC0Sx/rustmy/commit/f50b0ce597f5cb7d3459021f28ee6f4aec1b15e0))
+* link the issue forms to the documentation site ([#96](https://github.com/M4RC0Sx/rustmy/issues/96)) ([81d1ae7](https://github.com/M4RC0Sx/rustmy/commit/81d1ae7db90de70a453b2aa6c6d81ca202a0468d))
+
 ## [1.5.1](https://github.com/M4RC0Sx/rustmy/compare/v1.5.0...v1.5.1) (2026-11-27)
 
 ### Documentation
