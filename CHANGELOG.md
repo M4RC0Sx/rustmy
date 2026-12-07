@@ -2,6 +2,17 @@
 
 All notable changes to rustmy are documented in this file. Versions follow [Semantic Versioning](https://semver.org) and entries come from [Conventional Commits](https://www.conventionalcommits.org).
 
+## [1.5.3](https://github.com/M4RC0Sx/rustmy/compare/v1.5.2...v1.5.3) (2026-12-07)
+
+### Build System
+
+* **deps:** bump zstd from 0.14.4 to 0.14.5 in the cargo group ([#100](https://github.com/M4RC0Sx/rustmy/issues/100)) ([093a3e9](https://github.com/M4RC0Sx/rustmy/commit/093a3e992c79cbbd8c9bd32daf3a10d4d2a581af))
+* **deps:** bump zstd to 0.14.5 (libzstd 1.6.0) and the actions group ([#102](https://github.com/M4RC0Sx/rustmy/issues/102)) ([d6a987e](https://github.com/M4RC0Sx/rustmy/commit/d6a987e2d82a197f479f0f56f859b88966930e98))
+
+### Continuous Integration
+
+* **deps:** bump the actions group with 3 updates ([#101](https://github.com/M4RC0Sx/rustmy/issues/101)) ([fb42b32](https://github.com/M4RC0Sx/rustmy/commit/fb42b322791b355475aab578500f9e0479922a25))
+
 ## [1.5.2](https://github.com/M4RC0Sx/rustmy/compare/v1.5.1...v1.5.2) (2026-11-30)
 
 ### Documentation
