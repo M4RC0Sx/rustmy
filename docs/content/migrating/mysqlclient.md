@@ -51,6 +51,10 @@ Each difference is pinned by a test.
 - `bytes` parameters go as `_binary'…'`, so the server reads them as binary
   whatever the connection's character set; `binary_prefix=False` writes the
   plain `'…'` of mysqlclient and PyMySQL.
+- MySQL `VECTOR` columns come back as `array.array('f')`, where mysqlclient
+  returns the raw `bytes` and PyMySQL fails to decode them;
+  `conv={FIELD_TYPE.VECTOR: bytes}` keeps the bytes (see
+  [Vectors](../guide/queries.md#vectors)).
 - `multi_statements` is off unless you ask for it, which keeps an injection
   from adding statements of its own.
 - `executemany` of anything but `INSERT … VALUES` sends its statements in

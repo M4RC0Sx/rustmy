@@ -474,7 +474,8 @@ with conn.cursor() as cursor:
 
 Python types map to MySQL ones both ways: `int`, `float`, `Decimal`, `str`,
 `bytes`, `bool`, `None`, `date`, `datetime`, `time`, `timedelta`, `uuid.UUID`
-(as text) and JSON (as `str`).
+(as text), JSON (as `str`) and `VECTOR` (as `array.array('f')`; MariaDB's
+come back as `bytes`, since its protocol does not mark them).
 
 ### Many rows at once
 
