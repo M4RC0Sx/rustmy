@@ -56,6 +56,10 @@ jobs:
             --db mysql --db mariadb --db mysql_prepared --db mariadb_prepared \
             --db mysql_async --db mariadb_async \
             --cov=rustmy --cov-append --cov-report=
+          # VECTOR needs MySQL 9.0+ and MariaDB 11.7+: the default servers
+          # skip its tests.
+          MYSQL_VERSION=9.7 MARIADB_VERSION=11.8 docker compose up -d --wait mysql mariadb
+          uv run --no-sync pytest tests/test_vector.py --cov --cov-append --cov-report=
           uv run --no-sync coverage xml -o coverage.xml
           cargo llvm-cov report --lcov --output-path lcov.info
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1

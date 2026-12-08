@@ -103,7 +103,7 @@ def to_vector(value: bytes) -> array.array[float]:
     ``array.array('f')``.
     """
     vector = array.array("f", value)
-    if sys.byteorder == "big":
+    if sys.byteorder == "big":  # pragma: no cover - every wheel is little-endian
         vector.byteswap()
     return vector
 

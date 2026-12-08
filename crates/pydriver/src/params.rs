@@ -36,7 +36,6 @@ use rustmy_proto::sql::escape_into;
 
 use crate::charset::Codec;
 use crate::convert::Custom;
-use crate::convert::VECTOR_ITEM;
 use crate::convert::array_type;
 use crate::convert::decimal_type;
 use crate::errors::NotSupportedError;
@@ -677,16 +676,20 @@ fn vector_bytes(value: &Bound<'_, PyAny>) -> PyResult<Option<Vec<u8>>> {
              store float32 values: pass array('f')"
         )));
     }
-    let mut bytes = value
+    let bytes = value
         .call_method0("tobytes")?
         .cast::<PyBytes>()?
         .as_bytes()
         .to_vec();
-    if cfg!(target_endian = "big") {
-        for item in bytes.as_chunks_mut::<VECTOR_ITEM>().0 {
+    // Compiled only where it can run, so coverage does not count it.
+    #[cfg(target_endian = "big")]
+    let bytes = {
+        let mut bytes = bytes;
+        for item in bytes.as_chunks_mut::<{ crate::convert::VECTOR_ITEM }>().0 {
             item.reverse();
         }
-    }
+        bytes
+    };
     Ok(Some(bytes))
 }
 

@@ -498,9 +498,8 @@ fn vector_object<'py>(py: Python<'py>, bytes: &[u8]) -> PyResult<Bound<'py, PyAn
         return Err(invalid(Kind::Vector, bytes));
     }
     let array = array_type(py)?.call1(("f", PyBytes::new(py, bytes)))?;
-    if cfg!(target_endian = "big") {
-        array.call_method0("byteswap")?;
-    }
+    #[cfg(target_endian = "big")]
+    array.call_method0("byteswap")?;
     Ok(array)
 }
 
