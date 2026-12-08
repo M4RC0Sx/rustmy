@@ -36,6 +36,8 @@ use rustmy_proto::sql::escape_into;
 
 use crate::charset::Codec;
 use crate::convert::Custom;
+use crate::convert::VECTOR_ITEM;
+use crate::convert::array_type;
 use crate::convert::decimal_type;
 use crate::errors::NotSupportedError;
 use crate::errors::ProgrammingError;
@@ -498,6 +500,8 @@ impl Encoder {
                 "a sequence parameter expands to a list of values only with the \
                  text protocol (IN %s): use a Cursor, or one placeholder per value",
             )));
+        } else if let Some(vector) = vector_bytes(value)? {
+            execute.blob(&vector);
         } else if value.hasattr("tobytes")? && value.get_type().name()? == "memoryview" {
             let bytes = value.call_method0("tobytes")?;
             execute.blob(bytes.cast::<PyBytes>()?.as_bytes());
@@ -579,6 +583,8 @@ impl Encoder {
                 self.literal(out, &item?)?;
             }
             out.push(b')');
+        } else if let Some(vector) = vector_bytes(value)? {
+            self.write_vector(out, &vector);
         } else if value.hasattr("tobytes")? && value.get_type().name()? == "memoryview" {
             let bytes = value.call_method0("tobytes")?;
             self.write_binary(out, bytes.cast::<PyBytes>()?.as_bytes());
@@ -625,6 +631,17 @@ impl Encoder {
         Ok(())
     }
 
+    /// A vector's bytes: always a binary literal, so `X'…'` where
+    /// [`Self::write_binary`] would write a plain `'…'`, which the server
+    /// would take as text in the connection's character set.
+    fn write_vector(&self, out: &mut Vec<u8>, bytes: &[u8]) {
+        if self.binary_prefix || self.codec.needs_hex_binary() {
+            self.write_binary(out, bytes);
+        } else {
+            write_hex(out, bytes);
+        }
+    }
+
     /// `_binary'…'` (`'…'` without `binary_prefix`) with escaping where
     /// that is safe (UTF-8, single-byte character sets); `X'…'`, twice the
     /// size, with multi-byte legacy ones (gbk, big5, sjis…), where an escaped
@@ -633,13 +650,7 @@ impl Encoder {
     /// itself writes.
     fn write_binary(&self, out: &mut Vec<u8>, bytes: &[u8]) {
         if self.codec.needs_hex_binary() {
-            out.reserve(bytes.len() * 2 + 3);
-            out.extend_from_slice(b"X'");
-            for &byte in bytes {
-                out.push(hex_digit(byte >> 4));
-                out.push(hex_digit(byte & 0x0F));
-            }
-            out.push(b'\'');
+            write_hex(out, bytes);
         } else {
             out.extend_from_slice(if self.binary_prefix {
                 b"_binary'"
@@ -650,6 +661,44 @@ impl Encoder {
             out.push(b'\'');
         }
     }
+}
+
+/// The bytes a `VECTOR` stores for `value`, if it is an `array.array`: its
+/// `float32`s, little-endian. Other item types are refused rather than
+/// converted, which could lose precision unseen.
+fn vector_bytes(value: &Bound<'_, PyAny>) -> PyResult<Option<Vec<u8>>> {
+    if !value.is_instance(array_type(value.py())?)? {
+        return Ok(None);
+    }
+    let typecode = value.getattr("typecode")?;
+    if typecode.extract::<&str>()? != "f" {
+        return Err(programming_error(format!(
+            "unsupported parameter type: array('{typecode}'); VECTOR columns \
+             store float32 values: pass array('f')"
+        )));
+    }
+    let mut bytes = value
+        .call_method0("tobytes")?
+        .cast::<PyBytes>()?
+        .as_bytes()
+        .to_vec();
+    if cfg!(target_endian = "big") {
+        for item in bytes.as_chunks_mut::<VECTOR_ITEM>().0 {
+            item.reverse();
+        }
+    }
+    Ok(Some(bytes))
+}
+
+/// `X'…'`: a binary literal that needs no escaping.
+fn write_hex(out: &mut Vec<u8>, bytes: &[u8]) {
+    out.reserve(bytes.len() * 2 + 3);
+    out.extend_from_slice(b"X'");
+    for &byte in bytes {
+        out.push(hex_digit(byte >> 4));
+        out.push(hex_digit(byte & 0x0F));
+    }
+    out.push(b'\'');
 }
 
 /// Lowercase hex digit of a nibble (`0..=15`).

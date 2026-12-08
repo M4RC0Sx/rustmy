@@ -45,6 +45,7 @@ Python types map to MySQL ones both ways:
 | `datetime.date` | `DATE` |
 | `datetime.datetime` | `DATETIME`, `TIMESTAMP` |
 | `datetime.timedelta` | `TIME` (which can exceed a day, or be negative) |
+| `array.array('f')` | `VECTOR` (see [Vectors](#vectors)) |
 | `None` | `NULL` |
 
 Parameters may also be `bool` (sent as `1` or `0`), `datetime.time` (sent as
@@ -53,6 +54,36 @@ a `TIME`) and `uuid.UUID` (sent as its text).
 Invalid dates such as `0000-00-00` come back as `None`. `conv=` changes how
 any of these are read or written: see
 [Custom conversions](charsets.md#custom-conversions).
+
+### Vectors
+
+A `VECTOR` column (MySQL 9.0+, MariaDB 11.7+) holds `float32` values. Pass an
+`array.array('f')` to write one, with any cursor, prepared ones included:
+
+```python
+from array import array
+
+embedding = array("f", [0.12, -0.5, 0.33])
+with conn.cursor() as cursor:
+    cursor.execute("INSERT INTO docs (id, embedding) VALUES (%s, %s)", (1, embedding))
+    cursor.execute("SELECT embedding FROM docs WHERE id = %s", (1,))
+    (vector,) = cursor.fetchone()  # array('f', [0.12…, -0.5, 0.33…]) on MySQL
+```
+
+- MySQL marks the column as a `VECTOR`, so it comes back as an
+  `array('f')`. `numpy.frombuffer(vector, dtype=numpy.float32)` reads it
+  without copying, and `bytes(vector)` gives the raw value.
+- MariaDB sends a `VECTOR` exactly as a `VARBINARY`: nothing in the protocol
+  tells the two apart, so its vectors come back as `bytes` (little-endian
+  `float32` values). [`rustmy.converters.to_vector(value)`](../reference/converters.md#rustmy.converters.to_vector) turns them into an
+  `array('f')`; so does `VEC_ToText()` in SQL, as text.
+- Only `array('f')` is accepted: other item types (`array('d')`, a NumPy
+  array) raise `ProgrammingError` rather than lose precision unseen. Convert
+  first: `array("f", values)` or `numpy_array.astype(numpy.float32).tobytes()`
+  as `bytes`.
+- A sequence (a list or tuple) still expands to a list of values, for `IN`:
+  it is not a vector.
+- `conv={FIELD_TYPE.VECTOR: bytes}` keeps the raw `bytes` on MySQL too.
 
 ## Many rows at once
 
