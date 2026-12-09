@@ -213,7 +213,7 @@ jobs:
           docker run --rm --network host -v "$PWD:/work" \
             -e RUSTMY_SMOKE_HOST -e RUSTMY_SMOKE_PASSWORD -e RUSTMY_SMOKE_VERSION \
             python:3.10-alpine \
-            sh -c 'pip install -q --root-user-action=ignore --no-index --find-links /work/dist rustmy && cd /tmp && python /work/scripts/smoke_test.py'
+            sh -c 'pip install -q --root-user-action=ignore --no-index --no-deps /work/dist/rustmy-*-cp310-cp310-*.whl && cd /tmp && python /work/scripts/smoke_test.py'
 
   # macOS and Windows runners have no Docker: the server is installed natively.
   # Import-only where no server can run (`import-only: true`), listed here:
