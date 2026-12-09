@@ -125,6 +125,22 @@ jobs:
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/wheels.yml" >/dev/null
           done
           echo "$(ls dist | wc -l) files verified"
+      # The same provenance as a release asset (attached by
+      # release.config.mjs): the DSSE envelopes of the SLSA statements, one
+      # per build job, each naming the files it built.
+      - name: Provenance file
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          bundles="$RUNNER_TEMP/bundles"
+          mkdir -p "$bundles" provenance
+          for file in "$PWD"/dist/*; do
+            (cd "$bundles" && gh attestation download "$file" --repo "$GITHUB_REPOSITORY" \
+              --predicate-type https://slsa.dev/provenance/v1 >/dev/null)
+          done
+          sort -u "$bundles"/*.jsonl | jq -c .dsseEnvelope > "provenance/rustmy-$VERSION.intoto.jsonl"
+          echo "$(wc -l < "provenance/rustmy-$VERSION.intoto.jsonl") statements"
       - name: Release
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
