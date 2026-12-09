@@ -107,6 +107,7 @@ export default {
             assets: [
               { path: "dist/*.whl", label: "Wheels" },
               { path: "dist/*.tar.gz", label: "Source distribution" },
+              { path: "provenance/*.intoto.jsonl", label: "SLSA provenance" },
             ],
           },
         ],

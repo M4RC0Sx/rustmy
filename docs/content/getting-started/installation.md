@@ -53,6 +53,11 @@ checked before publishing, and PyPI's own. To check a file you downloaded:
 gh attestation verify rustmy-*.whl --repo M4RC0Sx/rustmy
 ```
 
+Each GitHub release since 1.2.0 also carries that provenance as a file,
+`rustmy-<version>.intoto.jsonl`: the signed
+[SLSA](https://slsa.dev/spec/v1.0/provenance) statements of its build jobs,
+each naming the files it built.
+
 ## Extras
 
 `rustmy[sqlalchemy]`
