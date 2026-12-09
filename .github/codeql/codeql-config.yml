@@ -1,0 +1,7 @@
+# Code that never ships in a wheel: integration tests, fuzz targets and the
+# fuzzing harness (compiled only with the `fuzzing` feature). Their
+# hard-coded passwords and nonces are test fixtures.
+paths-ignore:
+  - crates/proto/tests
+  - crates/proto/src/fuzzing.rs
+  - fuzz
