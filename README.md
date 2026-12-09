@@ -17,6 +17,7 @@ wheels with no system libraries to install.
 [![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://codspeed.io/M4RC0Sx/rustmy)
 [![CodeQL](https://github.com/M4RC0Sx/rustmy/actions/workflows/codeql.yml/badge.svg?branch=develop)](https://github.com/M4RC0Sx/rustmy/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/M4RC0Sx/rustmy/badge)](https://scorecard.dev/viewer/?uri=github.com/M4RC0Sx/rustmy)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17928/badge)](https://www.bestpractices.dev/projects/17928)
 [![Downloads](https://static.pepy.tech/badge/rustmy/month)](https://pepy.tech/project/rustmy)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 
