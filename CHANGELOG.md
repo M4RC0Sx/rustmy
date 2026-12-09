@@ -2,6 +2,21 @@
 
 All notable changes to rustmy are documented in this file. Versions follow [Semantic Versioning](https://semver.org) and entries come from [Conventional Commits](https://www.conventionalcommits.org).
 
+## [1.6.0](https://github.com/M4RC0Sx/rustmy/compare/v1.5.3...v1.6.0) (2026-12-09)
+
+### Features
+
+* VECTOR columns as array('f'), and array('f') parameters ([#103](https://github.com/M4RC0Sx/rustmy/issues/103)) ([71da8e2](https://github.com/M4RC0Sx/rustmy/commit/71da8e25c4b673cd8beecce4d83421cdce576814))
+* VECTOR columns as array('f'), and array('f') parameters ([#105](https://github.com/M4RC0Sx/rustmy/issues/105)) ([e84fe07](https://github.com/M4RC0Sx/rustmy/commit/e84fe076c6da091cb428c325e19f23480eb93a92))
+
+### Continuous Integration
+
+* run the VECTOR tests in the coverage job ([#104](https://github.com/M4RC0Sx/rustmy/issues/104)) ([2334b60](https://github.com/M4RC0Sx/rustmy/commit/2334b604dbefa5b0fd3fc3edd8897889284492b1))
+
+### Miscellaneous Chores
+
+* **deps:** bump sqlalchemy to 2.0.59 and 2.1.10 ([#106](https://github.com/M4RC0Sx/rustmy/issues/106)) ([ac12524](https://github.com/M4RC0Sx/rustmy/commit/ac125246482bfa66eb8faaac4fe5d10cec825682))
+
 ## [1.5.3](https://github.com/M4RC0Sx/rustmy/compare/v1.5.2...v1.5.3) (2026-12-07)
 
 ### Build System
