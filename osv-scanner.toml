@@ -1,0 +1,120 @@
+# OSV-Scanner configuration, also read by OpenSSF Scorecard.
+#
+# These advisories are against copies of tar, glob and minimatch bundled
+# inside npm itself (node_modules/npm/node_modules/*), which package-lock.json
+# lists because semantic-release depends on @semantic-release/npm. That plugin
+# is never loaded (release.config.mjs lists the plugins it runs), so the
+# bundled npm never runs, and its bundle cannot be upgraded on its own: the
+# latest npm still ships these versions.
+
+[[IgnoredVulns]]
+id = "GHSA-3g3m-2fjr-6pw4"
+reason = "glob bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+reason = "glob bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-qxr8-q827-836c"
+reason = "glob bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+reason = "minimatch bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+reason = "minimatch bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-25mm-r35j-6hgm"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-343g-5v7x-x325"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-3wwj-8j6r-q339"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-4pf9-5fpx-xmr6"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-5qxq-cgm8-6j7r"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-6wwr-g865-f46r"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-72fp-85cc-g945"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-7c32-79xj-j3jp"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-9239-v992-p74f"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-98v3-7xjr-fg83"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-9hmx-4f52-v64x"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-ffhw-4r4q-5cwv"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-gvrf-jx37-rjv5"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-hqgx-p3r3-2cfg"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-jmj2-9c5q-vw73"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-mhqm-9wj8-w7r4"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-mpg7-vg3p-wc3m"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-p96f-8xj2-g85p"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-ph3c-p786-j4rp"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-qv2w-fc3h-pm27"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-rgjp-p5j7-w36x"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-wpwg-r92p-fjjh"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
+
+[[IgnoredVulns]]
+id = "GHSA-xm6h-2993-3ch9"
+reason = "tar bundled inside npm, which only the unused @semantic-release/npm plugin brings in"
