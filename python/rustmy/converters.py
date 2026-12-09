@@ -13,7 +13,9 @@ fast path: only entries that differ from it are called from Python.
 
 from __future__ import annotations
 
+import array
 import datetime as dt
+import sys
 import uuid
 
 from collections.abc import Callable
@@ -96,6 +98,16 @@ def to_timedelta(value: str) -> dt.timedelta | None:
     return -delta if negative else delta
 
 
+def to_vector(value: bytes) -> array.array[float]:
+    """MySQL ``VECTOR`` (little-endian ``float32`` values) to
+    ``array.array('f')``.
+    """
+    vector = array.array("f", value)
+    if sys.byteorder == "big":  # pragma: no cover - every wheel is little-endian
+        vector.byteswap()
+    return vector
+
+
 def to_literal(value: object, conv: object = None) -> str:
     """Default encoder: ``value`` as an SQL literal (UTF-8 connection)."""
     del conv
@@ -118,7 +130,6 @@ _TEXT_TYPES = frozenset(
         FIELD_TYPE.SET,
         FIELD_TYPE.BIT,
         FIELD_TYPE.GEOMETRY,
-        FIELD_TYPE.VECTOR,
     }
 )
 
@@ -137,6 +148,7 @@ decoders: dict[int, Decoder] = {
     FIELD_TYPE.DATETIME: to_datetime,
     FIELD_TYPE.DATE: to_date,
     FIELD_TYPE.TIME: to_timedelta,
+    FIELD_TYPE.VECTOR: to_vector,
     **dict.fromkeys(_TEXT_TYPES, bytes),
 }
 
@@ -156,6 +168,7 @@ encoders: dict[type, Encoder] = dict.fromkeys(
         dt.datetime,
         dt.time,
         dt.timedelta,
+        array.array,
         tuple,
         list,
         set,

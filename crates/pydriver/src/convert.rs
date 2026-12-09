@@ -43,6 +43,8 @@ enum Kind {
     Time,
     Text,
     Bytes,
+    /// MySQL's `VECTOR`: little-endian `float32`s, as `array.array('f')`.
+    Vector,
     Null,
     /// A `conv=` decoder (index into `Converter::custom`), called with the
     /// cell as `str` (`text`) or `bytes`.
@@ -125,7 +127,10 @@ fn kind(column: &Column) -> Kind {
         | ColumnType::TIMESTAMP2 => Kind::DateTime,
         ColumnType::TIME | ColumnType::TIME2 => Kind::Time,
         ColumnType::NULL => Kind::Null,
-        ColumnType::BIT | ColumnType::GEOMETRY | ColumnType::VECTOR => Kind::Bytes,
+        ColumnType::BIT | ColumnType::GEOMETRY => Kind::Bytes,
+        // MariaDB sends its VECTOR as a VARBINARY, which nothing tells apart
+        // (not even its extended metadata), so it stays `bytes` there.
+        ColumnType::VECTOR => Kind::Vector,
         // JSON is always text, whatever collation the server reports.
         ColumnType::JSON => Kind::Text,
         _ if column.is_binary() => Kind::Bytes,
@@ -134,11 +139,20 @@ fn kind(column: &Column) -> Kind {
 }
 
 static DECIMAL: PyOnceLock<Py<PyType>> = PyOnceLock::new();
+static ARRAY: PyOnceLock<Py<PyType>> = PyOnceLock::new();
 
 /// `decimal.Decimal`, imported once.
 pub(crate) fn decimal_type(py: Python<'_>) -> PyResult<&Bound<'_, PyType>> {
     DECIMAL.import(py, "decimal", "Decimal")
 }
+
+/// `array.array`, imported once.
+pub(crate) fn array_type(py: Python<'_>) -> PyResult<&Bound<'_, PyType>> {
+    ARRAY.import(py, "array", "array")
+}
+
+/// Size of one `VECTOR` element, a `float32`.
+pub(crate) const VECTOR_ITEM: usize = 4;
 
 /// What a binary-protocol cell needs besides its `Kind`.
 #[derive(Debug, Clone, Copy)]
@@ -315,12 +329,14 @@ fn is_atomic(value: &Bound<'_, PyAny>, decimal: Option<&Bound<'_, PyType>>) -> b
 /// collection would otherwise traverse every row still alive: reading a
 /// million rows spent about a sixth of its time there. `CPython` untracks
 /// such tuples itself, but only after a collection has traversed them, and
-/// never with a `Decimal` inside: Python 3.13+ tracks `Decimal` only because
-/// its type lives on the heap, and it refers to nothing but that type.
+/// never with a `Decimal` or a `VECTOR`'s `array.array` inside: both types
+/// live on the heap (`Decimal` since Python 3.13), which is the only reason
+/// the collector tracks their objects, and they refer to nothing but their
+/// type.
 ///
 /// A tuple is immutable, so one holding no container can never become part
-/// of a reference cycle. The worst case, a cycle through the `decimal`
-/// module itself, would leak, never crash.
+/// of a reference cycle. The worst case, a cycle through the `decimal` or
+/// `array` module itself, would leak, never crash.
 fn untrack(row: &Bound<'_, PyTuple>) {
     // SAFETY: a tuple is a collector-aware object, and untracking one is
     // safe whether or not it is tracked (`CPython` checks first).
@@ -468,10 +484,23 @@ fn value<'py>(
         Kind::DateTime => Ok(datetime_object(py, text::parse_datetime(bytes))),
         Kind::Time => time_object(py, text::parse_time(bytes)).ok_or_else(invalid),
         Kind::Text => codec.decode(py, bytes).map(Bound::into_any),
+        Kind::Vector => vector_object(py, bytes),
         // `Custom` cells go through `custom_value` instead.
         Kind::Bytes | Kind::Custom { .. } => Ok(PyBytes::new(py, bytes).into_any()),
         Kind::Null => Ok(py.None().into_bound(py)),
     }
+}
+
+/// A `VECTOR` cell as `array.array('f')`. The server sends little-endian
+/// `float32`s; the array holds them in the machine's order.
+fn vector_object<'py>(py: Python<'py>, bytes: &[u8]) -> PyResult<Bound<'py, PyAny>> {
+    if !bytes.len().is_multiple_of(VECTOR_ITEM) {
+        return Err(invalid(Kind::Vector, bytes));
+    }
+    let array = array_type(py)?.call1(("f", PyBytes::new(py, bytes)))?;
+    #[cfg(target_endian = "big")]
+    array.call_method0("byteswap")?;
+    Ok(array)
 }
 
 /// Calls the `conv=` decoder `index` on a cell.

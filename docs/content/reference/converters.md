@@ -15,3 +15,4 @@ See [Custom conversions](../guide/charsets.md#custom-conversions) for how
         - escape_string
         - literal
         - split_conv
+        - to_vector

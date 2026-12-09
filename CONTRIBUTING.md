@@ -275,10 +275,12 @@ are read in ~4 KiB batches with the GIL released and each batch is converted
 in a tight loop while the server sends the next (network and conversion
 overlap; reading everything first was ~1.4x slower), with no intermediate row
 or value types. `date`/`datetime`/`timedelta` are built directly; `Decimal`
-and JSON go through a cached Python class; dict rows are built in Rust with
-the keys created once per result (`convert::Converter`). Tuple rows whose
+and JSON go through a cached Python class, and MySQL's `VECTOR` becomes an
+`array.array('f')` (MariaDB sends its vectors as `VARBINARY`, which
+nothing in the protocol tells apart, so they stay `bytes`); dict rows are
+built in Rust with the keys created once per result (`convert::Converter`). Tuple rows whose
 values cannot form reference cycles (numbers, text, bytes, dates, `None`,
-`Decimal`) are taken out of the cyclic garbage collector as they are built
+`Decimal`, a vector's `array`) are taken out of the cyclic garbage collector as they are built
 (`convert::untrack`), so collections during a large read do not traverse
 every row read so far. Tuples holding a container (a `conv=` decoder's
 list) stay tracked, and so do dict rows: they are mutable, and since Python
