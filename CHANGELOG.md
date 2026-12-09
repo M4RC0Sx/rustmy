@@ -2,6 +2,26 @@
 
 All notable changes to rustmy are documented in this file. Versions follow [Semantic Versioning](https://semver.org) and entries come from [Conventional Commits](https://www.conventionalcommits.org).
 
+## [1.6.2](https://github.com/M4RC0Sx/rustmy/compare/v1.6.1...v1.6.2) (2026-12-09)
+
+### Documentation
+
+* OpenSSF Best Practices badge, and a LICENSES directory ([#118](https://github.com/M4RC0Sx/rustmy/issues/118)) ([7900afa](https://github.com/M4RC0Sx/rustmy/commit/7900afaa4ab833130fbcdf6e31e161ccf6821064))
+* OpenSSF Best Practices badge, and a LICENSES directory ([#119](https://github.com/M4RC0Sx/rustmy/issues/119)) ([41eff63](https://github.com/M4RC0Sx/rustmy/commit/41eff63659fca43f20a75d0540bbcce62b6e1992))
+
+### Continuous Integration
+
+* attach the SLSA provenance to every GitHub release ([#112](https://github.com/M4RC0Sx/rustmy/issues/112)) ([749fd02](https://github.com/M4RC0Sx/rustmy/commit/749fd022d8b486f32cf6565d68855ae34b8d1de7))
+* attach the SLSA provenance to every GitHub release ([#113](https://github.com/M4RC0Sx/rustmy/issues/113)) ([bd54909](https://github.com/M4RC0Sx/rustmy/commit/bd5490967c9994d806cfc331e1e20510fcb9e709))
+* install the Alpine smoke test's wheel by file name ([#114](https://github.com/M4RC0Sx/rustmy/issues/114)) ([4cc8e81](https://github.com/M4RC0Sx/rustmy/commit/4cc8e81215067bed8dc597d4eaa46cb62f4ed67b))
+* install the Alpine smoke test's wheel by file name ([#115](https://github.com/M4RC0Sx/rustmy/issues/115)) ([5cc6552](https://github.com/M4RC0Sx/rustmy/commit/5cc65524f267418a115e243357f050dac69db893))
+* keep pip options without values in the Alpine smoke test ([#116](https://github.com/M4RC0Sx/rustmy/issues/116)) ([2ab68e2](https://github.com/M4RC0Sx/rustmy/commit/2ab68e25903b48802362acdc13deba9408622355))
+* keep pip options without values in the Alpine smoke test ([#117](https://github.com/M4RC0Sx/rustmy/issues/117)) ([d06a5cc](https://github.com/M4RC0Sx/rustmy/commit/d06a5ccd6b8e1708f7d20c0fee7349f80fad6f0b))
+
+### Miscellaneous Chores
+
+* **deps:** fix or document every known vulnerability in the lockfiles ([#111](https://github.com/M4RC0Sx/rustmy/issues/111)) ([cd4dd22](https://github.com/M4RC0Sx/rustmy/commit/cd4dd229b7dad3edf1d218b7b382a6df3cb231fc))
+
 ## [1.6.1](https://github.com/M4RC0Sx/rustmy/compare/v1.6.0...v1.6.1) (2026-12-09)
 
 ### Documentation
