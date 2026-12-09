@@ -2,6 +2,18 @@
 
 All notable changes to rustmy are documented in this file. Versions follow [Semantic Versioning](https://semver.org) and entries come from [Conventional Commits](https://www.conventionalcommits.org).
 
+## [1.6.1](https://github.com/M4RC0Sx/rustmy/compare/v1.6.0...v1.6.1) (2026-12-09)
+
+### Documentation
+
+* CodeQL and OpenSSF Scorecard badges ([#109](https://github.com/M4RC0Sx/rustmy/issues/109)) ([88502fb](https://github.com/M4RC0Sx/rustmy/commit/88502fb8a9c35dfd4a1c56664292625776638cd4))
+* CodeQL and OpenSSF Scorecard badges ([#110](https://github.com/M4RC0Sx/rustmy/issues/110)) ([8611489](https://github.com/M4RC0Sx/rustmy/commit/8611489b2bc3d19dc030cf7f8204416b9ed61c83))
+
+### Continuous Integration
+
+* CodeQL and OpenSSF Scorecard ([#107](https://github.com/M4RC0Sx/rustmy/issues/107)) ([77a27b8](https://github.com/M4RC0Sx/rustmy/commit/77a27b88fcc87c47fb85a5425c0fae284d775d7f))
+* keep test-only code out of CodeQL ([#108](https://github.com/M4RC0Sx/rustmy/issues/108)) ([aedbb0d](https://github.com/M4RC0Sx/rustmy/commit/aedbb0d1110d93ffdc3d2590ba6a9995a29a4bc2))
+
 ## [1.6.0](https://github.com/M4RC0Sx/rustmy/compare/v1.5.3...v1.6.0) (2026-12-09)
 
 ### Features
