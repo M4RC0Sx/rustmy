@@ -97,6 +97,14 @@ jobs:
         env:
           RUSTMY_TEST_COMPRESS: zlib
       - run: uv run pytest -c tests/sqla_suite/pytest.ini tests/sqla_suite --db ${{ matrix.server }} --db ${{ matrix.server }}_async
+      # mysqlclient builds against libmysqlclient, so only this step installs
+      # it: the differential tests compare rustmy with it.
+      - name: Differential against mysqlclient
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libmysqlclient-dev
+          uv sync --locked --group mysqlclient
+          uv run --group mysqlclient pytest -m integration tests/test_differential.py -k mysqlclient
       - name: Python 3.15
         env:
           UV_PROJECT_ENVIRONMENT: .venv-3.15

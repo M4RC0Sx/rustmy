@@ -20,7 +20,9 @@ functions over a transport.
   byte, and generated injection attempts must stay values, with and without
   `NO_BACKSLASH_ESCAPES`.
 - **Every character set** of every supported server, character by character.
-- **Differential tests** against [PyMySQL](https://github.com/PyMySQL/PyMySQL).
+- **Differential tests** against [PyMySQL](https://github.com/PyMySQL/PyMySQL)
+  and [mysqlclient](https://github.com/PyMySQL/mysqlclient): every difference
+  is a decision recorded with both drivers' results.
 - **Integration tests on all nine supported server versions**, uncompressed
   and compressed, and every supported Python against MySQL and MariaDB.
 - **Performance tracking** with [CodSpeed](https://codspeed.io/M4RC0Sx/rustmy),

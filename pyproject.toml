@@ -86,7 +86,9 @@ dev = [
     "time-machine>=2.19",
 ]
 # mysqlclient needs libmysqlclient + pkg-config to build, so it stays out of
-# the default sync: `uv sync --group bench`.
+# the default sync: `uv sync --group mysqlclient` for tests/test_differential.py,
+# or `uv sync --group bench`.
+mysqlclient = ["mysqlclient>=2.3.2"]
 bench = [
     # Only to compare with in benches/showcase.py; never shipped.
     "aiomysql>=0.2",
@@ -96,7 +98,7 @@ bench = [
     # dependency, has no fixed release for 3.10 (Pillow 13 dropped it).
     "matplotlib>=3.10; python_version >= '3.11'",
     "mysql-connector-python>=9.4",
-    "mysqlclient>=2.3.2",
+    { include-group = "mysqlclient" },
     "pytest-benchmark>=5.1",
     "uvloop>=0.21; sys_platform != 'win32'",
 ]

@@ -224,8 +224,10 @@ done; docker compose down -v
   `--hypothesis-profile thorough` runs 5000 examples).
   `tests/test_charsets.py` covers every character set of every server
   (`CATALOGUE`; a new one fails the guard test). `tests/test_differential.py`
-  runs the same cases through rustmy and PyMySQL; every decided difference is
-  in `INTENDED_DIFFERENCES` with both sides' values, never silenced.
+  runs the same cases through rustmy, PyMySQL and mysqlclient (skipped unless
+  `uv sync --group mysqlclient`, which needs libmysqlclient); every decided
+  difference is in `INTENDED_DIFFERENCES` or `MYSQLCLIENT_DIFFERENCES` with
+  both sides' values, never silenced.
   `tests/test_aio_differential.py` stores and reads the same hypothesis
   values through `rustmy.aio` and the blocking connection, with every kind
   of cursor, and requires the same rows, descriptions and counts.
