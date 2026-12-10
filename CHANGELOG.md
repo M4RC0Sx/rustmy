@@ -2,6 +2,21 @@
 
 All notable changes to rustmy are documented in this file. Versions follow [Semantic Versioning](https://semver.org) and entries come from [Conventional Commits](https://www.conventionalcommits.org).
 
+## [1.6.3](https://github.com/M4RC0Sx/rustmy/compare/v1.6.2...v1.6.3) (2026-12-10)
+
+### Build System
+
+* **deps:** bump the cargo group with 3 updates ([#120](https://github.com/M4RC0Sx/rustmy/issues/120)) ([20d3240](https://github.com/M4RC0Sx/rustmy/commit/20d3240b105db9f37162fd7517f9dce1130c6ebc))
+* **deps:** rustls 0.23.48, Django 5.2.20 and the actions group ([#123](https://github.com/M4RC0Sx/rustmy/issues/123)) ([9e5b4c6](https://github.com/M4RC0Sx/rustmy/commit/9e5b4c6604b23f0182f1f30119c7bffed859b337))
+
+### Continuous Integration
+
+* **deps:** bump the actions group with 4 updates ([#122](https://github.com/M4RC0Sx/rustmy/issues/122)) ([d027571](https://github.com/M4RC0Sx/rustmy/commit/d0275711c08dc1904b913a9f9ddf52ed47dfa3a6))
+
+### Miscellaneous Chores
+
+* **deps-dev:** bump django from 5.2.19 to 5.2.20 ([#121](https://github.com/M4RC0Sx/rustmy/issues/121)) ([e809595](https://github.com/M4RC0Sx/rustmy/commit/e809595a202ff72e5658d06fb04d979728665517))
+
 ## [1.6.2](https://github.com/M4RC0Sx/rustmy/compare/v1.6.1...v1.6.2) (2026-12-09)
 
 ### Documentation
