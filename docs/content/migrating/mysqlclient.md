@@ -38,7 +38,8 @@ Each difference is pinned by a test.
 - Invalid dates such as `0000-00-00` come back as `None` (as mysqlclient;
   PyMySQL returns the text).
 - `rowcount` is `-1` while a streamed result is unread (as mysqlclient).
-- `lastrowid` is `None` after a statement that returns rows (PEP 249).
+- `lastrowid` is `None` after a statement that returns rows (PEP 249;
+  mysqlclient gives 0 or the id of an earlier `INSERT`).
 - Closing a connection twice raises `InterfaceError` (PEP 249).
 - Text a connection's character set cannot represent raises `DataError`
   before anything is sent, instead of `UnicodeEncodeError` or a corrupted
@@ -56,7 +57,10 @@ Each difference is pinned by a test.
   `conv={FIELD_TYPE.VECTOR: bytes}` keeps the bytes (see
   [Vectors](../guide/queries.md#vectors)).
 - `multi_statements` is off unless you ask for it, which keeps an injection
-  from adding statements of its own.
+  from adding statements of its own. mysqlclient turns it on, so code that
+  sends several statements in one `execute()`, such as
+  `cursor.execute("SELECT 1; SELECT 2")`, gets a syntax error (1064) until it
+  connects with `multi_statements=True`.
 - `executemany` of anything but `INSERT … VALUES` sends its statements in
   windows of up to 256 before reading the replies, so after an error the rest
   of the failing statement's window has already run (see
