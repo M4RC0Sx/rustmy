@@ -1,16 +1,16 @@
-"""Differential tests: the same statements through rustmy and PyMySQL.
+"""Differential tests: the same statements through rustmy, PyMySQL and mysqlclient.
 
 Each case runs on a fresh connection of each driver against the same server
 and records an ``Outcome``: every cell with its exact type, ``description``,
 ``rowcount``, ``lastrowid`` and every further result set, or the error's
-class and code. Both outcomes must be equal, except for the cases listed in
-``INTENDED_DIFFERENCES``, where each side must match what was decided (not
+class and code. rustmy's outcome must equal each reference's, except for the
+cases listed in ``INTENDED_DIFFERENCES`` (PyMySQL) and
+``MYSQLCLIENT_DIFFERENCES``, where each side must match what was decided (not
 ``xfail``: if either driver changes, the test fails).
 
-The reference is PyMySQL only, for now (decided with the maintainer when
-this block was planned): mysqlclient needs libmysqlclient in every CI job
-and would bring a second list of differences. The harness is
-driver-agnostic (``DRIVERS``), so it can be added later.
+mysqlclient builds against libmysqlclient, so it is not in the default
+environment: its tests skip unless it is installed (``uv sync --group
+mysqlclient``; CI installs it in every server job).
 """
 
 from __future__ import annotations
@@ -112,8 +112,21 @@ DRIVERS: dict[str, tuple[Callable[..., Any], dict[str, Any]]] = {
 }
 
 
+def _mysqlclient() -> tuple[Callable[..., Any], dict[str, Any]]:
+    mysqldb = pytest.importorskip("MySQLdb")
+    cursors = pytest.importorskip("MySQLdb.cursors")
+    # libmysqlclient negotiates TLS by default; it changes no outcome, and
+    # without it a wrong password fails with 2061 (it never asks for the
+    # server's RSA key) instead of the server's 1045.
+    return mysqldb.connect, {
+        "buffered": cursors.Cursor,
+        "dict": cursors.DictCursor,
+        "streaming": cursors.SSCursor,
+    }
+
+
 def run(driver: str, server: Server, case: Case) -> Outcome:
-    connect, cursors = DRIVERS[driver]
+    connect, cursors = DRIVERS[driver] if driver in DRIVERS else _mysqlclient()
     kwargs: dict[str, Any] = {
         "host": server.host,
         "port": server.port,
@@ -411,6 +424,24 @@ COLUMN_NAMES = Aspect(
     lambda o: tuple(column[0] for column in o.results[0][0]),
     lambda o: _first(o, description=None),
 )
+#: internal_size and precision of every column of the first result set.
+SIZES = Aspect(
+    lambda o: tuple(column[3:5] for column in o.results[0][0]),
+    lambda o: _first(o, description=None),
+)
+
+
+def _column(index: int) -> Aspect:
+    """The name and first-row cell of one column of the first result set."""
+
+    def clear(outcome: Outcome) -> Outcome:
+        first, *rest = outcome.results[0][1]
+        cell = (*first[:index], None, *first[index + 1 :])
+        return _first(outcome, description=None, rows=(cell, *rest))
+
+    return Aspect(
+        lambda o: (o.results[0][0][index][0], o.results[0][1][0][index]), clear
+    )
 
 
 @dataclass(frozen=True)
@@ -418,7 +449,8 @@ class Difference:
     reason: str
     aspect: Aspect
     rustmy: Any
-    pymysql: Any
+    #: The reference driver's side.
+    theirs: Any
     #: Only differs on this server; elsewhere both drivers agree.
     only: str | None = None
 
@@ -450,14 +482,14 @@ INTENDED_DIFFERENCES: dict[str, Difference] = {
         "Invalid dates are None, as in mysqlclient (PyMySQL returns the text).",
         ROWS,
         rustmy=((("NoneType", None),) * 3,) * 2,
-        pymysql=ZERO_DATE_STRINGS,
+        theirs=ZERO_DATE_STRINGS,
     ),
     "streaming": Difference(
         "rowcount is -1 while a streamed result is unread, as in mysqlclient "
         "(PyMySQL reports the protocol's 'unknown', 2**64 - 1).",
         ROWCOUNT,
         rustmy=-1,
-        pymysql=2**64 - 1,
+        theirs=2**64 - 1,
     ),
     "param_floats": Difference(
         "Floats are sent as the shortest exact digits with an exponent "
@@ -465,7 +497,7 @@ INTENDED_DIFFERENCES: dict[str, Difference] = {
         "the column name, taken from the literal, differs.",
         COLUMN_NAMES,
         rustmy=("1.5e0", "-1e-1", "1e300"),
-        pymysql=("1.5e0", "-0.1e0", "1e+300"),
+        theirs=("1.5e0", "-0.1e0", "1e+300"),
     ),
     "param_bytes": Difference(
         "bytes go as _binary'...' in UTF-8 sessions (shorter than X'...'); "
@@ -473,7 +505,7 @@ INTENDED_DIFFERENCES: dict[str, Difference] = {
         COLUMN_NAMES,
         # The server names the column from the text it could decode.
         rustmy=("'\\", "ab"),
-        pymysql=("X'00ff275c'", "X'6162'"),
+        theirs=("X'00ff275c'", "X'6162'"),
     ),
     "wrong_param_count": Difference(
         "Every rustmy error has (errno, message) arguments; 0 when the error "
@@ -482,34 +514,34 @@ INTENDED_DIFFERENCES: dict[str, Difference] = {
         rustmy=("ProgrammingError", 0),
         # PyMySQL passes on the message of Python's % operator, which
         # changes between Python versions (3.15 adds "(got 1)").
-        pymysql=("ProgrammingError", _PERCENT_TOO_FEW),
+        theirs=("ProgrammingError", _PERCENT_TOO_FEW),
     ),
     "missing_named_param": Difference(
         "A missing named parameter is a ProgrammingError (PEP 249), not the "
         "KeyError of Python's % operator.",
         RESULT,
         rustmy=("ProgrammingError", 0),
-        pymysql=("KeyError", "a"),
+        theirs=("KeyError", "a"),
     ),
     "unknown_column": Difference(
         "Server errors are classed by SQLSTATE: class 42 (syntax or access "
         "rule violation) is ProgrammingError. PyMySQL uses its own list.",
         RESULT,
         rustmy=("ProgrammingError", 1054),
-        pymysql=("OperationalError", 1054),
+        theirs=("OperationalError", 1054),
     ),
     "unknown_database": Difference(
         "SQLSTATE 42000: ProgrammingError (see unknown_column).",
         RESULT,
         rustmy=("ProgrammingError", 1044),
-        pymysql=("OperationalError", 1044),
+        theirs=("OperationalError", 1044),
     ),
     "charset_missing_on_server": Difference(
         "SQLSTATE 42000: ProgrammingError (see unknown_column). Only MariaDB "
         "lacks gb18030.",
         RESULT,
         rustmy=("ProgrammingError", 1115),
-        pymysql=("OperationalError", 1115),
+        theirs=("OperationalError", 1115),
         only="mariadb",
     ),
     "latin1_undefined_bytes": Difference(
@@ -517,14 +549,14 @@ INTENDED_DIFFERENCES: dict[str, Difference] = {
         "controls of the same value (PyMySQL decodes with cp1252 and fails).",
         RESULT,
         rustmy=((((_str("\x81\x8d\x8f\x90\x9d"),),),)),
-        pymysql=("UnicodeDecodeError", "charmap"),
+        theirs=("UnicodeDecodeError", "charmap"),
     ),
     "latin1_unencodable": Difference(
         "Text the session's character set cannot represent is a DataError "
         "(PEP 249) before anything is sent.",
         RESULT,
         rustmy=("DataError", 0),
-        pymysql=("UnicodeEncodeError", "charmap"),
+        theirs=("UnicodeEncodeError", "charmap"),
     ),
     "sjis_yen_injection": Difference(
         "Python's shift_jis encodes ¥ as 0x5C, the server's backslash: "
@@ -533,7 +565,7 @@ INTENDED_DIFFERENCES: dict[str, Difference] = {
         "survive its codec both ways; PyMySQL runs the injected OR 1=1.",
         RESULT,
         rustmy=("DataError", 0),
-        pymysql=(((("int", 1),),),),
+        theirs=(((("int", 1),),),),
     ),
     "euckr_uhc_syllable": Difference(
         "The server's euckr is the Unified Hangul Code (cp949); Python's "
@@ -541,16 +573,130 @@ INTENDED_DIFFERENCES: dict[str, Difference] = {
         "server stores as four letters.",
         RESULT,
         rustmy=(((_str("EAB082"),),),),
-        pymysql=(((_str("E385A4E384B1E3858FE384B2"),),),),
+        theirs=(((_str("E385A4E384B1E3858FE384B2"),),),),
     ),
     "callproc_qualified": Difference(
         "A database-qualified name is quoted part by part (`db`.`proc`); "
         "PyMySQL quotes it whole and finds no such procedure.",
         RESULT,
         rustmy=(((("int", 1),),), (((_str("x!")),),), ()),
-        pymysql=("OperationalError", 1305),
+        theirs=("OperationalError", 1305),
     ),
 }
+
+
+#: Differences from mysqlclient. Where it does what PyMySQL does, the entry
+#: is PyMySQL's.
+MYSQLCLIENT_DIFFERENCES: dict[str, Difference] = {
+    **{
+        name: INTENDED_DIFFERENCES[name]
+        for name in (
+            "param_floats",
+            "unknown_column",
+            "unknown_database",
+            "charset_missing_on_server",
+            "wrong_param_count",
+            "latin1_undefined_bytes",
+            "latin1_unencodable",
+            "euckr_uhc_syllable",
+            "callproc_qualified",
+        )
+    },
+    "param_bytes": Difference(
+        "bytes go as _binary'...' in UTF-8 sessions; mysqlclient sends them "
+        "as text by default (binary_prefix=False), so invalid UTF-8 comes "
+        "back as a text column it cannot decode.",
+        RESULT,
+        rustmy=((((("bytes", b"\x00\xff'\\"), ("bytes", b"ab")),),)),
+        theirs=("UnicodeDecodeError", "utf-8"),
+    ),
+    "missing_named_param": Difference(
+        "A missing named parameter is a ProgrammingError (PEP 249), not a "
+        "KeyError (mysqlclient's names the encoded key).",
+        RESULT,
+        rustmy=("ProgrammingError", 0),
+        theirs=("KeyError", b"a"),
+    ),
+    "sjis_yen_injection": Difference(
+        "rustmy refuses text that does not survive its codec both ways; "
+        "mysqlclient escapes after encoding, so nothing is injected, but the "
+        "¥ arrives as a backslash.",
+        RESULT,
+        rustmy=("DataError", 0),
+        theirs=(((_str("\\' OR 1=1 -- "),),),),
+    ),
+    "json_function": Difference(
+        "MySQL sends a JSON column's length as 4294967292; mysqlclient reads "
+        "it as a signed int.",
+        SIZES,
+        rustmy=((4294967292, 4294967292),),
+        theirs=((-4, -4),),
+        only="mysql",
+    ),
+    "json_cast": Difference(
+        "See json_function.",
+        SIZES,
+        rustmy=((4294967292, 4294967292),),
+        theirs=((-4, -4),),
+    ),
+    "param_temporal": Difference(
+        "A negative timedelta goes as -23:59:59, mysqlclient's as "
+        "-0 23:59:59: the same TIME, only the literal (here selected as "
+        "text) differs.",
+        _column(3),
+        rustmy=("-23:59:59", _str("-23:59:59")),
+        theirs=("-0 23:59:59", _str("-0 23:59:59")),
+    ),
+    "multi_statements_off": Difference(
+        "Multiple statements per execute are off unless "
+        "multi_statements=True, so an injection cannot add statements; "
+        "mysqlclient turns them on by default.",
+        RESULT,
+        rustmy=("ProgrammingError", 1064),
+        theirs=(((("int", 1),),), ((("int", 2),),)),
+    ),
+}
+
+
+def _as_rustmy_reports(ours: Outcome, theirs: Outcome) -> Outcome:
+    """mysqlclient's outcome without two differences that hold in every case,
+    decided on purpose. display_size (``description[i][2]``) is the length of
+    the longest value for mysqlclient and None for rustmy, as for PyMySQL:
+    PEP 249 allows it, and it would take a pass over every row. After a
+    statement that returned rows, mysqlclient's ``lastrowid`` is 0 or the id
+    of an earlier INSERT, rustmy's None (PEP 249)."""
+    for description, _, _ in ours.results:
+        assert description is None or all(column[2] is None for column in description)
+    results = tuple(
+        (
+            None
+            if description is None
+            else tuple((*c[:2], None, *c[3:]) for c in description),
+            rows,
+            rowcount,
+        )
+        for description, rows, rowcount in theirs.results
+    )
+    lastrowid = theirs.lastrowid
+    if ours.results and ours.results[-1][0] is not None:
+        assert ours.lastrowid is None
+        lastrowid = None
+    return Outcome(results, lastrowid, theirs.error)
+
+
+def _compare(
+    server: Server,
+    ours: Outcome,
+    theirs: Outcome,
+    difference: Difference | None,
+) -> None:
+    if difference is None or difference.only not in {None, server.name}:
+        assert ours == theirs
+        return
+    aspect = difference.aspect
+    assert aspect.get(ours) == difference.rustmy
+    assert aspect.get(theirs) == difference.theirs
+    assert aspect.clear(ours) == aspect.clear(theirs)
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.id)
@@ -559,18 +705,23 @@ def test_same_outcome_as_pymysql(server: Server, case: Case) -> None:
         pytest.skip(f"{case.id} only applies to {case.only}")
     ours = run("rustmy", server, case)
     theirs = run("pymysql", server, case)
-    difference = INTENDED_DIFFERENCES.get(case.id)
-    if difference is None or difference.only not in {None, server.name}:
-        assert ours == theirs
-        return
-    aspect = difference.aspect
-    assert aspect.get(ours) == difference.rustmy
-    assert aspect.get(theirs) == difference.pymysql
-    assert aspect.clear(ours) == aspect.clear(theirs)
+    _compare(server, ours, theirs, INTENDED_DIFFERENCES.get(case.id))
+
+
+@pytest.mark.parametrize("case", CASES, ids=lambda case: case.id)
+def test_same_outcome_as_mysqlclient(server: Server, case: Case) -> None:
+    if case.only is not None and case.only != server.name:
+        pytest.skip(f"{case.id} only applies to {case.only}")
+    _mysqlclient()  # skips when it is not installed
+    ours = run("rustmy", server, case)
+    theirs = _as_rustmy_reports(ours, run("mysqlclient", server, case))
+    _compare(server, ours, theirs, MYSQLCLIENT_DIFFERENCES.get(case.id))
 
 
 def test_intended_differences_are_cases() -> None:
-    assert set(INTENDED_DIFFERENCES) <= {case.id for case in CASES}
+    ids = {case.id for case in CASES}
+    assert set(INTENDED_DIFFERENCES) <= ids
+    assert set(MYSQLCLIENT_DIFFERENCES) <= ids
 
 
 def test_case_ids_are_unique() -> None:
