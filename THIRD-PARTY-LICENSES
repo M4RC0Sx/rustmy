@@ -1776,7 +1776,7 @@ Used by:
 - openssl-probe 0.2.2 (https://github.com/rustls/openssl-probe)
 - ring 0.17.14 (https://github.com/briansmith/ring)
 - rustls-native-certs 0.8.5 (https://github.com/rustls/rustls-native-certs)
-- rustls 0.23.46 (https://github.com/rustls/rustls)
+- rustls 0.23.48 (https://github.com/rustls/rustls)
 - security-framework-sys 2.17.0 (https://github.com/kornelski/rust-security-framework)
 - security-framework 3.7.0 (https://github.com/kornelski/rust-security-framework)
 - socket2 0.6.5 (https://github.com/rust-lang/socket2)
@@ -2004,7 +2004,7 @@ Used by:
 - pkcs1 0.8.0 (https://github.com/RustCrypto/formats)
 - pkcs8 0.11.0 (https://github.com/RustCrypto/formats)
 - sha1 0.11.0 (https://github.com/RustCrypto/hashes)
-- sha2 0.11.1 (https://github.com/RustCrypto/hashes)
+- sha2 0.11.3 (https://github.com/RustCrypto/hashes)
 - signature 3.0.0 (https://github.com/RustCrypto/traits)
 - spki 0.8.1 (https://github.com/RustCrypto/formats)
 

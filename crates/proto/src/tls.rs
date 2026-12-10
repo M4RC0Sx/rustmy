@@ -180,8 +180,19 @@ pub(crate) fn client_config(opts: &TlsOpts) -> Result<Arc<ClientConfig>> {
     Ok(config)
 }
 
+/// rustls's *ring* provider. rustls 0.23.48 deprecated it because *ring* has
+/// no post-quantum key exchange; the alternative, aws-lc-rs, is a much larger
+/// C build.
+#[expect(
+    deprecated,
+    reason = "ring has no post-quantum key exchange; aws-lc-rs is a larger C build"
+)]
+fn provider() -> CryptoProvider {
+    ring::default_provider()
+}
+
 fn build_config(opts: &TlsOpts) -> Result<Arc<ClientConfig>> {
-    let provider = Arc::new(ring::default_provider());
+    let provider = Arc::new(provider());
     let verifier = verifier(opts, &provider)?;
     let builder = ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
@@ -387,6 +398,7 @@ mod tests {
     use super::SslMode;
     use super::TlsOpts;
     use super::client_config;
+    use super::provider;
     use super::server_name;
     use super::verifier;
 
@@ -425,7 +437,7 @@ mod tests {
             ca: Some(ca.to_path_buf()),
             ..TlsOpts::default()
         };
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(provider());
         verifier(&opts, &provider)
             .unwrap()
             .verify_server_cert(
