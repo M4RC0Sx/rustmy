@@ -1,0 +1,58 @@
+{#- Structured data (schema.org JSON-LD) for search engines: the project on
+    the home page, each other page as an article about it. -#}
+{% extends "base.html" %}
+{% block extrahead %}
+  {%- set author = {"@type": "Person", "name": config.site_author, "url": "https://github.com/M4RC0Sx"} -%}
+  {%- set site = {
+    "@type": "WebSite",
+    "@id": config.site_url ~ "#website",
+    "name": config.site_name,
+    "url": config.site_url,
+    "description": config.site_description,
+  } -%}
+  {%- set software = {
+    "@type": "SoftwareSourceCode",
+    "@id": config.site_url ~ "#software",
+    "name": config.site_name,
+    "description": config.site_description,
+    "url": config.site_url,
+    "codeRepository": config.repo_url,
+    "programmingLanguage": ["Rust", "Python"],
+    "runtimePlatform": "CPython",
+    "license": ["https://spdx.org/licenses/MIT", "https://spdx.org/licenses/Apache-2.0"],
+    "author": author,
+    "sameAs": ["https://pypi.org/project/rustmy/", config.repo_url],
+  } -%}
+  {%- if page.canonical_url == config.site_url -%}
+    {%- set graph = [site, software] -%}
+  {%- else -%}
+    {#- git-revision-date-localized gives the date wrapped in a <span>. -#}
+    {%- set modified = page.meta.git_revision_date_localized | striptags if page.meta and page.meta.git_revision_date_localized is defined else "" -%}
+    {%- set article = {
+      "@type": "TechArticle",
+      "headline": page.title | striptags,
+      "description": page.meta.description if page.meta and page.meta.description is defined else config.site_description,
+      "url": page.canonical_url,
+      "inLanguage": "en",
+      "isPartOf": {"@id": config.site_url ~ "#website"},
+      "about": {"@id": config.site_url ~ "#software"},
+      "author": author,
+      "dateModified": modified,
+    } if modified else {
+      "@type": "TechArticle",
+      "headline": page.title | striptags,
+      "description": page.meta.description if page.meta and page.meta.description is defined else config.site_description,
+      "url": page.canonical_url,
+      "inLanguage": "en",
+      "isPartOf": {"@id": config.site_url ~ "#website"},
+      "about": {"@id": config.site_url ~ "#software"},
+      "author": author,
+    } -%}
+    {%- set graph = [site, software, article] -%}
+  {%- endif %}
+  <script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": graph} | tojson }}</script>
+  {#- Google Search Console's ownership check (public by design). -#}
+  {%- if page.canonical_url == config.site_url %}
+  <meta name="google-site-verification" content="EJrijrYn09GKhvQ2PdxhEEG95UrVCYcUDF05h0LRZD4">
+  {%- endif %}
+{% endblock %}

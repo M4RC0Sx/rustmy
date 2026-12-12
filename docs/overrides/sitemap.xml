@@ -1,0 +1,15 @@
+{#- The theme's sitemap plus <lastmod>, the date each page last changed in
+    git (git-revision-date-localized, which wraps it in a <span>). -#}
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  {%- for page in pages -%}
+    {%- if page.canonical_url %}
+      <url>
+        <loc>{{ page.canonical_url }}</loc>
+        {%- if page.meta and page.meta.git_revision_date_localized is defined %}
+        <lastmod>{{ page.meta.git_revision_date_localized | striptags }}</lastmod>
+        {%- endif %}
+      </url>
+    {%- endif -%}
+  {%- endfor %}
+</urlset>
