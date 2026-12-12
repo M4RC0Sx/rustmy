@@ -125,6 +125,13 @@ uv run --isolated --only-group docs --python 3.14 zensical build --strict # what
 - The benchmark figures on the performance page are the README's generated
   block, included between its `--8<-- [start:showcase]` markers, so
   `showcase.py --render` updates both.
+- For search engines and language models, the build also writes
+  `llms.txt`, `llms-full.txt` and a Markdown copy of each page (the
+  `llmstxt` plugin, whose sections in `zensical.toml` list every page),
+  an Open Graph card per page (`social`), and each page's last change in
+  git (`git-revision-date-localized`). `docs/overrides/` adds schema.org
+  JSON-LD to every page and that date to the sitemap. A new page goes
+  in the `llmstxt` sections too, with its description.
 - Pages are in English, like everything committed, and state only what the
   code and the tests back.
 

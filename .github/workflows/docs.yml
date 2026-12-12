@@ -25,6 +25,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The whole history: each page's last change in git is its date
+          # (git-revision-date-localized) and its <lastmod> in the sitemap.
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       # Only the docs group: the API reference is read from the sources, so
       # the extension is not built. --isolated keeps the project's own
