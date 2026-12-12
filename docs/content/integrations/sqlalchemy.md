@@ -39,6 +39,9 @@ compliance suite on every supported server, blocking and asyncio, and its
 whole test suite (about 25,000 tests) as well as PyMySQL does (asyncmy, on
 asyncio).
 
+[SQLModel](fastapi.md#sqlmodel) runs on these dialects with the same URLs,
+blocking and asyncio.
+
 ## URL arguments
 
 Query arguments use rustmy's names, those of

@@ -124,6 +124,10 @@ asyncio.run(main())
     }
     ```
 
+SQLModel and Flask-SQLAlchemy take the same URLs: see
+[FastAPI](../integrations/fastapi.md#sqlmodel) and
+[Flask](../integrations/flask.md).
+
 ## Next steps
 
 <div class="grid cards" markdown>

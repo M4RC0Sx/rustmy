@@ -766,6 +766,16 @@ URL query arguments use rustmy's names (`charset`, `collation`, `ssl_mode`,
 new connection (the handshake already sets the character set), and
 `stream_results=True` / `yield_per` use the streaming cursor.
 
+[SQLModel](https://sqlmodel.tiangolo.com) runs on these dialects with the
+same URLs, blocking and asyncio (`mysql+rustmy_async` with its
+`AsyncSession`); the documentation's
+[FastAPI page](https://m4rc0sx.github.io/rustmy/integrations/fastapi/#sqlmodel)
+shows both.
+
+Flask-SQLAlchemy takes the same URL in `SQLALCHEMY_DATABASE_URI`; the
+[Flask page](https://m4rc0sx.github.io/rustmy/integrations/flask/) also shows
+a `rustmy.Pool` for plain queries.
+
 ### Django
 
 Django's MySQL backend imports mysqlclient's module, `MySQLdb`. Make it load
