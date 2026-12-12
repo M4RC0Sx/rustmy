@@ -2,6 +2,22 @@
 
 All notable changes to rustmy are documented in this file. Versions follow [Semantic Versioning](https://semver.org) and entries come from [Conventional Commits](https://www.conventionalcommits.org).
 
+## [1.6.4](https://github.com/M4RC0Sx/rustmy/compare/v1.6.3...v1.6.4) (2026-12-12)
+
+### Documentation
+
+* **site:** multi_statements and lastrowid in the mysqlclient migration guide ([#125](https://github.com/M4RC0Sx/rustmy/issues/125)) ([3c7a47f](https://github.com/M4RC0Sx/rustmy/commit/3c7a47fa6d13249ea01412ce50d012b4a8eef884))
+* SQLModel, Flask and Django on PyPI and in the guides ([#127](https://github.com/M4RC0Sx/rustmy/issues/127)) ([59ae2c5](https://github.com/M4RC0Sx/rustmy/commit/59ae2c587ca0ff863e4ae9a2ba2544dee2c72edb))
+
+### Tests
+
+* differential cases against mysqlclient ([#124](https://github.com/M4RC0Sx/rustmy/issues/124)) ([f0d135e](https://github.com/M4RC0Sx/rustmy/commit/f0d135ecd7c347f46afd0a731cc6e1732589260c))
+
+### Miscellaneous Chores
+
+* merge develop into master ([#126](https://github.com/M4RC0Sx/rustmy/issues/126)) ([224f535](https://github.com/M4RC0Sx/rustmy/commit/224f5355427b127211b69aeb31a0a70b77f98139))
+* merge develop into master ([#128](https://github.com/M4RC0Sx/rustmy/issues/128)) ([ec34b99](https://github.com/M4RC0Sx/rustmy/commit/ec34b99d82084a6b0975c0d678da8fdf479f1266))
+
 ## [1.6.3](https://github.com/M4RC0Sx/rustmy/compare/v1.6.2...v1.6.3) (2026-12-10)
 
 ### Build System
