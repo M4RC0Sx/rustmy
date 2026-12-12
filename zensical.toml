@@ -72,6 +72,7 @@ extra_css = ["assets/stylesheets/extra.css"]
 extra_javascript = ["assets/javascripts/extra.js"]
 
 [project.theme]
+custom_dir = "docs/overrides"
 language = "en"
 favicon = "assets/favicon.svg"
 features = [
@@ -144,6 +145,89 @@ name = "rustmy on PyPI"
 zoomable = true
 draggable = true
 skip_classes = ["off-glb"]
+
+# Open Graph and Twitter cards, with an image per page generated at build
+# time (cached in .cache/plugin/social).
+[project.plugins.social.cards_layout_options]
+background_color = "#c2410c"
+color = "#ffffff"
+
+# The date each page last changed in git, shown at its foot and used as
+# <lastmod> in the sitemap (overrides/sitemap.xml). docs.yml fetches the
+# whole history for it.
+[project.plugins.git-revision-date-localized]
+type = "iso_date"
+fallback_to_build_date = true
+
+# /llms.txt (https://llmstxt.org), /llms-full.txt and a Markdown copy of
+# each page, for language models. The descriptions repeat each page's own.
+# docs/llms_preprocess.py drops the API reference's HTML link titles.
+[project.plugins.llmstxt]
+full_output = "llms-full.txt"
+preprocess = "docs/llms_preprocess.py"
+markdown_description = """
+rustmy is a MySQL and MariaDB driver for Python, written in Rust. It
+implements DB-API 2.0 (PEP 249) and an asyncio API (`rustmy.aio`), with
+connection pools for threads and asyncio tasks, SQLAlchemy dialects
+(`mysql+rustmy`, `mariadb+rustmy`, and `mysql+rustmy_async` for asyncio)
+and a Django backend through `rustmy.install_as_MySQLdb()`.
+
+`pip install rustmy` installs a wheel for Linux, macOS or Windows that
+needs no libmysqlclient and no compiler. It supports CPython 3.10 to 3.15
+(free-threaded builds included), MySQL 8.0, 8.4, 9.7 and 26.x, and MariaDB
+10.11 to 13.x. It reads a million rows about 3.3 times faster than
+mysqlclient. Licensed MIT or Apache-2.0.
+"""
+
+[project.plugins.llmstxt.sections]
+"Getting started" = [
+  { "getting-started/index.md" = "Install rustmy and run your first queries with the DB-API, asyncio, SQLAlchemy and Django." },
+  { "getting-started/installation.md" = "Installing rustmy, its extras, and the Python versions, servers, frameworks and platforms it supports." },
+  { "getting-started/comparison.md" = "How rustmy compares with mysqlclient, PyMySQL and mysql-connector-python." },
+]
+"Guide" = [
+  { "guide/connecting.md" = "Opening a connection with rustmy.connect(): arguments, timeouts, Unix sockets, option files, sessions and connection attributes." },
+  { "guide/queries.md" = "Running queries with rustmy: placeholders, how Python and MySQL types map, executemany, stored procedures and errors." },
+  { "guide/cursors.md" = "rustmy's cursors: tuples or dicts, buffered or streamed, and the PEP 249 methods and attributes." },
+  { "guide/prepared.md" = "Server-side prepared statements over MySQL's binary protocol with rustmy's PreparedCursor." },
+  { "guide/tls.md" = "TLS with rustmy (ssl_mode, CA files, client certificates) and its authentication methods, including PAM, LDAP and cloud IAM tokens." },
+  { "guide/compression.md" = "The MySQL compressed protocol with rustmy, zlib and zstd, and when it pays off." },
+  { "guide/local-files.md" = "LOAD DATA LOCAL INFILE with rustmy, limited to one directory and to the file the statement names." },
+  { "guide/charsets.md" = "Character sets and collations in rustmy, how it follows the server's definitions, and custom conversions with conv=." },
+  { "guide/asyncio.md" = "rustmy.aio, the asyncio API: the same Rust protocol code on the event loop's thread, with the API of aiomysql and asyncmy." },
+  { "guide/pools.md" = "Connection pools for threads (rustmy.Pool) and asyncio tasks (rustmy.aio.create_pool), serving waiters in order of arrival." },
+  { "guide/production.md" = "Running rustmy in production: verified TLS, timeouts, pooling and naming the application." },
+  { "guide/security.md" = "Security notes for rustmy: parameters and escaping, building SQL by hand, multi-statements, local files and what verified TLS protects." },
+]
+"Integrations" = [
+  { "integrations/sqlalchemy.md" = "rustmy's SQLAlchemy dialects, mysql+rustmy and mariadb+rustmy, blocking and asyncio." },
+  { "integrations/django.md" = "Using rustmy with Django's MySQL backend through install_as_MySQLdb()." },
+  { "integrations/fastapi.md" = "Using rustmy with FastAPI: a rustmy.aio pool or SQLAlchemy for plain queries, and SQLModel, blocking and asyncio." },
+  { "integrations/flask.md" = "Using rustmy with Flask, through Flask-SQLAlchemy or a rustmy.Pool." },
+  { "integrations/pandas.md" = "Reading and writing pandas DataFrames with rustmy through SQLAlchemy." },
+]
+"Migrating" = [
+  { "migrating/mysqlclient.md" = "Moving to rustmy from mysqlclient (MySQLdb) or PyMySQL, and the deliberate differences." },
+  { "migrating/aiomysql.md" = "Moving to rustmy.aio from aiomysql or asyncmy, and the deliberate differences." },
+]
+"Performance" = [
+  { "performance.md" = "Benchmarks of rustmy against mysqlclient, PyMySQL, mysql-connector-python, asyncmy and aiomysql, with the DB-API, prepared statements, SQLAlchemy, Django and asyncio." },
+]
+"API reference" = [
+  { "reference/connection.md" = "rustmy.connect() and rustmy.connections.Connection, with every argument." },
+  { "reference/cursors.md" = "rustmy's cursor classes, buffered, streamed and prepared." },
+  { "reference/pool.md" = "rustmy.Pool, a connection pool for threads." },
+  { "reference/aio.md" = "rustmy.aio, the asyncio API: connect(), create_pool(), the connection, cursors and pool." },
+  { "reference/exceptions.md" = "The exceptions rustmy raises, PEP 249's hierarchy plus OutOfRangeError and PoolTimeout." },
+  { "reference/converters.md" = "rustmy.converters, escaping functions and the conv= mapping." },
+  { "reference/module.md" = "The rustmy module: PEP 249 globals, type objects and constructors, and install_as_MySQLdb()." },
+]
+"Optional" = [
+  { "project/testing.md" = "How rustmy is built and tested: conformance suites, property-based tests, fuzzing, differential tests and nine server versions in CI." },
+  { "project/limitations.md" = "Known limitations of rustmy." },
+  { "project/changelog.md" = "rustmy's releases and what changed in each." },
+  { "project/contributing.md" = "Contributing to rustmy, reporting vulnerabilities, and its license." },
+]
 
 [project.plugins.mkdocstrings.handlers.python]
 paths = ["python"]
