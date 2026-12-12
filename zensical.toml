@@ -42,6 +42,7 @@ nav = [
     "integrations/sqlalchemy.md",
     "integrations/django.md",
     "integrations/fastapi.md",
+    "integrations/flask.md",
     "integrations/pandas.md",
   ] },
   { "Migrating" = [
