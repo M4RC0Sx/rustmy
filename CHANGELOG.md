@@ -2,6 +2,30 @@
 
 All notable changes to rustmy are documented in this file. Versions follow [Semantic Versioning](https://semver.org) and entries come from [Conventional Commits](https://www.conventionalcommits.org).
 
+## [1.6.5](https://github.com/M4RC0Sx/rustmy/compare/v1.6.4...v1.6.5) (2026-12-20)
+
+### Documentation
+
+* **site:** llms.txt, social cards, structured data and sitemap dates ([#129](https://github.com/M4RC0Sx/rustmy/issues/129)) ([7c078fc](https://github.com/M4RC0Sx/rustmy/commit/7c078fcea773e7392d417c9702120387a9ed8231))
+
+### Build System
+
+* **deps:** bump the cargo group with 4 updates ([#133](https://github.com/M4RC0Sx/rustmy/issues/133)) ([e82e69e](https://github.com/M4RC0Sx/rustmy/commit/e82e69e0c02981724af118a5b1ccfdac22b5b20f))
+
+### Tests
+
+* report Django's timing tests apart from regressions ([#139](https://github.com/M4RC0Sx/rustmy/issues/139)) ([a46c77e](https://github.com/M4RC0Sx/rustmy/commit/a46c77e2bfd466ed7350709399b5b985872256a5))
+
+### Continuous Integration
+
+* **deps:** bump taiki-e/install-action ([#138](https://github.com/M4RC0Sx/rustmy/issues/138)) ([4f47f34](https://github.com/M4RC0Sx/rustmy/commit/4f47f34d34547f907d391a793a1b2679171a35a7))
+
+### Miscellaneous Chores
+
+* **deps-dev:** bump the python group with 4 updates ([#137](https://github.com/M4RC0Sx/rustmy/issues/137)) ([f003127](https://github.com/M4RC0Sx/rustmy/commit/f0031272f2e22f12cd0a8eedfdbb43656c5b9b7b))
+* **deps-dev:** move the release tooling to @semantic-release/core ([#140](https://github.com/M4RC0Sx/rustmy/issues/140)) ([80e357b](https://github.com/M4RC0Sx/rustmy/commit/80e357be036dfb4736613930574f0909488dee60))
+* merge develop into master ([#130](https://github.com/M4RC0Sx/rustmy/issues/130)) ([dfbf71f](https://github.com/M4RC0Sx/rustmy/commit/dfbf71f331e47eb0c8764341a5ad2e71657582c6))
+
 ## [1.6.4](https://github.com/M4RC0Sx/rustmy/compare/v1.6.3...v1.6.4) (2026-12-12)
 
 ### Documentation
