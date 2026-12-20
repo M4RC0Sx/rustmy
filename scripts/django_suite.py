@@ -18,7 +18,8 @@ wrappers for both first on ``PATH`` that run the server container's own
 client tools, so nothing else needs installing.
 
 The script fails if a test fails (or errors) with rustmy and passes with
-mysqlclient, except the differences in ``KNOWN``.
+mysqlclient, except the differences in ``KNOWN`` and the timing tests in
+``TIMING``.
 """
 
 from __future__ import annotations
@@ -64,6 +65,21 @@ KNOWN: dict[str, str] = {
         "escape() returns str for every value; mysqlclient returns bytes for "
         "bytes, bool, None and dates, which Django's schema editor formats "
         "into SQL as b'...'. The test pins mysqlclient's types."
+    ),
+}
+
+#: Tests that measure elapsed time and use no database, so the driver plays
+#: no part in their result; on a shared CI runner they can fail with either
+#: driver (``pattern: reason``). A failure with rustmy only is reported, and
+#: does not fail the run.
+TIMING: dict[str, str] = {
+    (
+        r"^serializers\.test_deserialization\.TestDeserializer"
+        r"\.test_crafted_xml_performance$"
+    ): (
+        "Times the XML deserializer on inputs that double in size and "
+        "requires the time to grow at most 2x per step on average; CPU "
+        "noise on the runner gave 2.5x (Django 5.2.19, MySQL, 2026-12-14)."
     ),
 }
 
@@ -332,11 +348,15 @@ def main() -> int:
     ours, theirs = (run_suite(suite, driver) for driver in DRIVERS)
     failing_ours = {t for t, s in ours.items() if s in FAILED}
     failing_theirs = {t for t, s in theirs.items() if s in FAILED}
-    regressions = sorted(
+    only_ours = {
         t
         for t in failing_ours - failing_theirs
         if not any(re.search(pattern, t) for pattern in KNOWN)
+    }
+    timing = sorted(
+        t for t in only_ours if any(re.search(pattern, t) for pattern in TIMING)
     )
+    regressions = sorted(only_ours.difference(timing))
     print(f"failing with both: {len(failing_ours & failing_theirs)}")
     print(f"failing with mysqlclient only: {len(failing_theirs - failing_ours)}")
     for test in sorted(failing_theirs - failing_ours):
@@ -344,6 +364,10 @@ def main() -> int:
     print(f"failing with rustmy only: {len(regressions)}")
     for test in regressions:
         print(f"  {test}")
+    if timing:
+        print(f"timing tests failing with rustmy only (not counted): {len(timing)}")
+        for test in timing:
+            print(f"  {test}")
     missing = sorted(set(theirs) - set(ours))
     if missing:
         print(f"run with mysqlclient only (not reached with rustmy): {len(missing)}")

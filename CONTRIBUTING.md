@@ -211,7 +211,9 @@ done; docker compose down -v
 - **Django**: `scripts/django_suite.py` runs Django's test suite through
   rustmy and through mysqlclient on the same server, and fails on any test
   that fails with rustmy only, except the `KNOWN` entries (each with its
-  reason). It builds mysqlclient (see `PKG_CONFIG_PATH` in
+  reason) and the `TIMING` ones: tests that time code using no database,
+  which a busy runner can fail with either driver (reported, not counted).
+  It builds mysqlclient (see `PKG_CONFIG_PATH` in
   `benches/README.md`) into a per-version virtualenv under
   `.cache/django/<tag>/` with a Django clone, and rebuilds rustmy from the
   checkout on every run. CI (`django.yml`) runs a subset with Django 6.1 on
