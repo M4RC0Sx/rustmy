@@ -133,9 +133,8 @@ def binary_log_purger(direct: dict[str, Any]) -> Callable[[], None]:
     """Every load goes to the binary log, BLACKHOLE included (some 50 MB per
     million rows): left there, a few runs fill the server's tmpfs and it then
     waits for space without an error. Purged after each measurement."""
-    root = rustmy.connect(
-        **{**direct, "user": "root", "database": None}, ssl_mode="disabled"
-    ).cursor()
+    params: dict[str, Any] = {**direct, "user": "root", "database": None}
+    root = rustmy.connect(**params, ssl_mode="disabled").cursor()
     root.execute("SELECT @@log_bin")
     enabled = root.fetchone() == (1,)
 

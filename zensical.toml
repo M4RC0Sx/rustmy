@@ -8,8 +8,8 @@
 site_name = "rustmy"
 site_url = "https://m4rc0sx.github.io/rustmy/"
 site_description = "A fast MySQL and MariaDB driver for Python, written in Rust: DB-API 2.0, asyncio, pools, SQLAlchemy and Django."
-site_author = "M4RC0Sx"
-copyright = "Copyright &copy; 2026 M4RC0Sx · MIT or Apache-2.0 · MySQL is a trademark of Oracle Corporation and MariaDB of MariaDB plc"
+site_author = "Marcos Alonso"
+copyright = "Copyright &copy; 2026 Marcos Alonso (M4RC0Sx) · MIT or Apache-2.0 · MySQL is a trademark of Oracle Corporation and MariaDB of MariaDB plc"
 repo_url = "https://github.com/M4RC0Sx/rustmy"
 repo_name = "M4RC0Sx/rustmy"
 edit_uri = "edit/develop/docs/content/"
@@ -139,6 +139,11 @@ name = "rustmy on GitHub"
 icon = "fontawesome/brands/python"
 link = "https://pypi.org/project/rustmy/"
 name = "rustmy on PyPI"
+
+[[project.extra.social]]
+icon = "fontawesome/solid/globe"
+link = "https://marcosalonso.dev/"
+name = "Marcos Alonso"
 
 # Clicking a chart opens it full size.
 [project.plugins.glightbox]
