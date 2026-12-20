@@ -1252,6 +1252,9 @@ cargo nextest run --workspace --exclude rustmy-pydriver
 Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org);
 they become the changelog.
 
+rustmy is written and maintained by [Marcos Alonso](https://marcosalonso.dev/)
+(M4RC0Sx).
+
 ## License
 
 Licensed under either of [Apache License, Version 2.0](https://github.com/M4RC0Sx/rustmy/blob/master/LICENSE-APACHE)
