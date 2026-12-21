@@ -47,6 +47,7 @@ nav = [
   ] },
   { "Migrating" = [
     "migrating/mysqlclient.md",
+    "migrating/mysqlclient-install-errors.md",
     "migrating/aiomysql.md",
   ] },
   { "Performance" = "performance.md" },
@@ -213,6 +214,7 @@ mysqlclient. Licensed MIT or Apache-2.0.
 ]
 "Migrating" = [
   { "migrating/mysqlclient.md" = "Moving to rustmy from mysqlclient (MySQLdb) or PyMySQL, and the deliberate differences." },
+  { "migrating/mysqlclient-install-errors.md" = "Fixing pip install mysqlclient on Linux, macOS and Docker: what each build or import error means, the packages to install, and rustmy as an alternative that compiles nothing." },
   { "migrating/aiomysql.md" = "Moving to rustmy.aio from aiomysql or asyncmy, and the deliberate differences." },
 ]
 "Performance" = [
