@@ -22,7 +22,9 @@ description: "Installing rustmy, its extras, and the Python versions, servers, f
 
 Wheels cover Linux (glibc and musl, x86_64 and aarch64), macOS (Intel and
 Apple Silicon) and Windows (x64 and arm64), and need nothing else installed.
-Every wheel is installed and tested before release.
+Every wheel is installed and tested before release. If you are here because
+mysqlclient does not build, see
+[Fixing `pip install mysqlclient` errors](../migrating/mysqlclient-install-errors.md).
 
 !!! note "Building from source"
 
