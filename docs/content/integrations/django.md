@@ -28,6 +28,9 @@ DATABASES = {
 `OPTIONS` are passed to `rustmy.connect()`, so `ssl_mode`, `ssl_ca`,
 `read_default_file`, `program_name` and the rest work there.
 
+If you would rather keep mysqlclient and Django cannot load it, see
+[Error loading MySQLdb module](../migrating/mysqlclient-install-errors.md#django).
+
 Django 5.2 LTS and 6.x are supported. Django's whole test suite (about 19,700
 tests) passes as it does with mysqlclient, on MySQL and MariaDB, but for one
 test that pins the types mysqlclient's `escape()` returns. CI runs it with

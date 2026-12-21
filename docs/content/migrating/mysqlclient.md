@@ -73,7 +73,8 @@ Each difference is pinned by a test.
 ## What you gain
 
 - Wheels with nothing else to install, where mysqlclient needs libmysqlclient,
-  its headers, `pkg-config` and a compiler.
+  its headers, `pkg-config` and a compiler (see how to
+  [fix its installation errors](mysqlclient-install-errors.md)).
 - [Prepared statements](../guide/prepared.md), [asyncio](../guide/asyncio.md)
   and [connection pools](../guide/pools.md), which neither has.
 - Pipelined `executemany` for `UPDATE` and `DELETE`.
